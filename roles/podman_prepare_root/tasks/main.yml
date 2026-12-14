@@ -32,19 +32,19 @@
     state: directory
     mode: "0755"
 
-- name: Create containers.conf file
-  ansible.builtin.copy:
-    dest: /etc/containers/containers.conf
-    owner: root
-    group: root
-    mode: "0644"
-    content: |
-      [containers]
-      dns_servers = [
-        "192.168.130.1",
-        "192.168.10.1"
-      ]
-  when: inventory_hostname == "cicd"
+# - name: Create containers.conf file
+#   ansible.builtin.copy:
+#     dest: /etc/containers/containers.conf
+#     owner: root
+#     group: root
+#     mode: "0644"
+#     content: |
+#       [containers]
+#       dns_servers = [
+#         "dns_server_ip",
+#         "dns_server_ip"
+#       ]
+#   when: inventory_hostname == "cicd"
 
 - name: Ensure root podman.socket is enabled and started
   ansible.builtin.systemd:

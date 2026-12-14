@@ -40,6 +40,6 @@
     passno: 0
     state: mounted
   loop:
-    - { path: "/mnt/nas/immich", src: "//192.168.70.111/immich" }
-    - { path: "/mnt/nas/paperless", src: "//192.168.70.111/paperless" }
+    - { path: "/mnt/nas/immich", src: "//{{ truenas_proxmox_ip }}/immich" }
+    - { path: "/mnt/nas/paperless", src: "//{{ truenas_proxmox_ip }}/paperless" }
 # yamllint enable
