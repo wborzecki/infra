@@ -1,0 +1,48 @@
+---
+- name: Registry prepare hosts as root user
+  hosts: registry
+  serial: 1
+  become: true
+  roles:
+    - role: podman_prepare_root
+
+- name: Podman prepare hosts as containers user
+  hosts: registry
+  serial: 1
+  vars:
+    ansible_user: containers
+  roles:
+    - role: podman_prepare_containers
+
+- name: Reboot podman proxy hosts
+  hosts: registry
+  become: true
+  roles:
+    - role: reboot
+      when: "'proxy' in group_names"
+
+- name: Create podman secrets on remote host
+  hosts: registry
+  serial: 1
+  gather_facts: false
+  vars:
+    ansible_user: containers
+    is_root_user: false # temp for secrets conditional checks
+  roles:
+    - role: podman_secrets
+
+- name: Deploy podman configuration templates
+  hosts: registry
+  serial: 1
+  vars:
+    #   ansible_user: containers
+    is_root_user: false # temp for secrets conditional checks
+  roles:
+    - role: podman_deploy
+  become: true
+
+- name: Reboot podman hosts
+  hosts: registry
+  become: true
+  roles:
+    - role: reboot

@@ -1,0 +1,60 @@
+---
+- name: Set mirror for hosts
+  hosts: cloud
+  become: true
+  gather_facts: false
+
+  tasks:
+    # --- DOCKER CONFIGURATION ---
+    - name: Ensure Docker config directory exists
+      ansible.builtin.file:
+        path: /etc/docker
+        state: directory
+        mode: "0755"
+      when: "'docker' in group_names"
+
+    - name: Configure Docker daemon.json
+      ansible.builtin.copy:
+        dest: /etc/docker/daemon.json
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          {
+            "registry-mirrors": ["https://{{ registry_mirror_url }}"]
+          }
+      when: "'docker' in group_names"
+
+    # --- Docker is not yet installed! ---
+    # - name: Reload systemd and restart Docker
+    #   ansible.builtin.systemd:
+    #     name: docker
+    #     state: restarted
+    #     daemon_reload: true
+    #   when: "'docker' in group_names"
+
+    # --- PODMAN CONFIGURATION ---
+    - name: Ensure registries.conf.d directory exists
+      ansible.builtin.file:
+        path: /etc/containers/registries.conf.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      when: "'podman' in group_names"
+
+    - name: Configure Podman registry mirror
+      ansible.builtin.copy:
+        dest: /etc/containers/registries.conf.d/00-mirror.conf
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          [[registry]]
+          prefix = "docker.io"
+          location = "registry-1.docker.io"
+
+          [[registry.mirror]]
+          location = "{{ registry_mirror_url }}"
+          insecure = false
+      when: "'podman' in group_names"
