@@ -4,7 +4,7 @@
   serial: 1
 
   vars:
-    base_dir: "/home/truenas_admin/compose"
+    base_dir: "/home/{{ truenas_user }}/compose"
     compose_patterns:
       - "docker-compose.yml"
       - "docker-compose.yaml"
