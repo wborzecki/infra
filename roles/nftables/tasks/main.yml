@@ -1,0 +1,32 @@
+---
+- name: Ensure directory sysconfig exists
+  ansible.builtin.file:
+    path: /etc/sysconfig
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Copy host-specific nftables configuration
+  ansible.builtin.copy:
+    src: "{{ inventory_hostname }}/nftables.conf"
+    dest: /etc/sysconfig/nftables.conf
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Load nftables rules safely
+  ansible.builtin.command: nft -c -f /etc/sysconfig/nftables.conf
+  register: nftables_check
+  changed_when: false
+
+- name: Apply nftables rules
+  ansible.builtin.command: nft -f /etc/sysconfig/nftables.conf
+  when: nftables_check.rc == 0
+  changed_when: false
+
+- name: Enable and start nftables service
+  ansible.builtin.systemd:
+    name: nftables
+    enabled: true
+    state: started

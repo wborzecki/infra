@@ -1,0 +1,28 @@
+---
+# WARNING: NOT UP TO DATE, SINCE MOST DISTROS ALREADY MIGRATED TO NFT
+- name: Set iptables for hosts and make them persistent
+  hosts: cloud
+  become: true
+  serial: 1
+  gather_facts: true
+
+  vars:
+    # Unifi: TCP: 8080, 8443 UDP: 3478, 10001
+    minecraft_port: 25565
+    ha_port: 8123
+    z2m_port: 8080
+    julia_wpa_port: 5000
+
+  pre_tasks:
+    - name: Check if nft command exists
+      ansible.builtin.command: which nft
+      register: nft_check
+      changed_when: false
+
+    - name: Set firewall backend fact
+      ansible.builtin.set_fact:
+        firewall_backend: "{{ 'nftables' if nft_check.rc == 0 else 'iptables' }}"
+
+  roles:
+    - role: iptables
+      when: firewall_backend == "iptables"
