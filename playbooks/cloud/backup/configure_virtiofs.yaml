@@ -1,0 +1,44 @@
+---
+- name: Configure VirtioFS Mount inside VM
+  hosts: vm
+  become: true
+  vars:
+    virtiofs_sync_tag: "vol-sync-{{ ansible_hostname }}"
+    virtiofs_restore_tag: "vol-restore-{{ ansible_hostname }}"
+    mount_point_sync: "/mnt/vol_sync"
+    mount_point_restore: "/mnt/vol_restore"
+    target_user: "10000"
+    target_group: "10000"
+
+  tasks:
+    - name: Ensure the mount directory exists with proper ownership
+      ansible.builtin.file:
+        path: "{{ mount_point_sync }}"
+        state: directory
+        owner: "{{ target_user }}"
+        group: "{{ target_group }}"
+        mode: "0755"
+
+    - name: Add VirtioFS share to /etc/fstab for persistent mounting
+      ansible.posix.mount:
+        path: "{{ mount_point_sync }}"
+        src: "{{ virtiofs_sync_tag }}"
+        fstype: virtiofs
+        opts: "defaults,nofail"
+        state: mounted
+
+    - name: Ensure the mount directory exists with proper ownership
+      ansible.builtin.file:
+        path: "{{ mount_point_restore }}"
+        state: directory
+        owner: "{{ target_user }}"
+        group: "{{ target_group }}"
+        mode: "0755"
+
+    - name: Add VirtioFS share to /etc/fstab for persistent mounting
+      ansible.posix.mount:
+        path: "{{ mount_point_restore }}"
+        src: "{{ virtiofs_restore_tag }}"
+        fstype: virtiofs
+        opts: "defaults,nofail"
+        state: mounted

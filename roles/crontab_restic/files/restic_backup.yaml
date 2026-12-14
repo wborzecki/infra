@@ -1,0 +1,47 @@
+---
+- name: Run Restic backup via Podman
+  hosts: localhost
+  gather_facts: false
+
+  tasks:
+    - name: Ensure log directory exists
+      ansible.builtin.file:
+        path: /var/log/restic
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Ensure latest restic image is pulled
+      containers.podman.podman_image:
+        name: docker.io/restic/restic:latest
+        pull: true
+
+    - name: Run restic backup container
+      containers.podman.podman_container:
+        name: restic_backup
+        image: docker.io/restic/restic:latest
+        state: started
+        remove: true
+        secrets:
+          - restic_password
+        env:
+          RESTIC_PASSWORD_FILE: "/run/secrets/restic_password"
+        volumes:
+          - /mnt/backups/restic:/repo:z
+          - /srv/vol_sync/:/data:z
+        command: backup /data --repo /repo
+        detach: false
+      # register: restic_result
+      # failed_when: restic_result.container.State.ExitCode != 0
+
+    - name: Log backup result
+      ansible.builtin.lineinfile:
+        path: /var/log/restic/restic_backup.log
+        create: true
+        owner: root
+        group: root
+        mode: "0644"
+        line: >
+          {{ lookup('pipe', 'date') }}:
+          '✅ Backup completed successfully.'

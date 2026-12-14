@@ -1,0 +1,38 @@
+---
+- name: Configure Proxmox' virtiofs backup part
+  hosts: randy
+  serial: 1
+  gather_facts: false
+
+  tasks:
+    - name: Ensure backup mount dir exists
+      ansible.builtin.file:
+        path: "/mnt/backups"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Ensure NFS mount is present and mounted
+      ansible.posix.mount:
+        src: "192.168.70.111:/mnt/tank/backups/restic"
+        path: "/mnt/backups"
+        fstype: nfs
+        opts: "rw"
+        state: mounted
+
+    - name: (nvme) Ensure backup  mount dir exists
+      ansible.builtin.file:
+        path: "/mnt/backups_nvme"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: (nvme) Ensure NFS mount is present and mounted
+      ansible.posix.mount:
+        src: "192.168.70.111:/mnt/nvme/backups/restic"
+        path: "/mnt/backups_nvme"
+        fstype: nfs
+        opts: "rw"
+        state: mounted

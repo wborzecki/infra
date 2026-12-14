@@ -31,5 +31,6 @@ main_username: your_mainly_used_username
 
 truenas_user: user
 truenas_ingress: ip_addr
+truenas_proxmox_ip: ip_addr
 truenas_shares_ip: ip_addr
 truenas_scrutiny_url: ip:port

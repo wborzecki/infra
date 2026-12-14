@@ -1,0 +1,36 @@
+---
+- name: Configure crontab to sync containers' persistent storage with virtiofs
+  hosts: cloud
+  serial: 1
+  gather_facts: false
+  become: true
+
+  tasks:
+    - name: Ensure rsync log directory exists
+      ansible.builtin.file:
+        path: /var/log/rsync
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Crontab to sync container files to /mnt/vol_sync
+      ansible.builtin.cron:
+        name: "rsync containers to vol_sync"
+        minute: "0"
+        hour: "2,14"
+        user: root
+        job: >-
+          rsync -a --delete --stats
+          --log-file=/var/log/rsync/rsync_containers.log
+          /home/containers/containers/ /mnt/vol_sync/
+          2>> /var/log/rsync/rsync_containers.err
+        # job: "rsync -a --delete /home/containers/containers/ /mnt/vol_sync/ >> /var/log/rsync/rsync_containers.log 2>&1"
+
+- name: Configure Proxmox crontab to do restic backups
+  hosts: randy
+  serial: 1
+  gather_facts: false
+
+  roles:
+    - role: crontab_restic
