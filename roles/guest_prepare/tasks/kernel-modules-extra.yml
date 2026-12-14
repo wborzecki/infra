@@ -1,0 +1,8 @@
+---
+- name: Ensure kernel-modules-extra are installed
+  ansible.builtin.package:
+    name:
+      # - kernel
+      # - kernel-modules
+      - kernel-modules-extra
+    state: present

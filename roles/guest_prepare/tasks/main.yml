@@ -1,0 +1,48 @@
+---
+- name: Ensure rsync and which are installed
+  ansible.builtin.package:
+    name:
+      - rsync
+      - which
+    state: present
+
+- name: Set SSH PasswordAuthentication to no
+  # when: inventory_hostname != "backup"
+  ansible.builtin.include_tasks: ssh-password-auth-no.yml
+
+- name: Containers user creation
+  when: inventory_hostname != "backup"
+  # import_tasks: containers-user-creation.yml
+  ansible.builtin.include_tasks: containers-user-creation.yml
+
+- name: Hardening su
+  when: inventory_hostname != "backup" and ansible_os_family == "RedHat" # temp rh only
+  ansible.builtin.include_tasks: hardening-su.yml
+
+- name: Mount SMB share on home VM
+  when: inventory_hostname == "home"
+  ansible.builtin.include_tasks: home-smb-mount.yml
+
+- name: Install kernel-modules-extra for OTBR
+  when: ansible_os_family == "RedHat" and inventory_hostname == "otbr"
+  ansible.builtin.include_tasks: kernel-modules-extra.yml
+
+- name: Install kernel-modules-extra for CICD
+  when: ansible_os_family == "RedHat" and inventory_hostname == "cicd"
+  ansible.builtin.include_tasks: kernel-modules-extra.yml
+
+- name: (TEMP) IF DEBIAN - Set vm.max_map_count for mongo
+  when: ansible_os_family == "Debian" and inventory_hostname == "unifi"
+  ansible.builtin.include_tasks: set-mongo-max-map-count.yml
+
+- name: Set overcommit-memory to 1 on o11y host (netbox)
+  when: ansible_os_family == "Debian" and inventory_hostname == "o11y"
+  ansible.builtin.include_tasks: overcommit-memory.yml
+
+- name: Set dnf-automatic on RedHat based
+  when: ansible_os_family == "RedHat"
+  ansible.builtin.include_tasks: dnf-automatic.yml
+
+- name: Check if hosts are Debian/Ubuntu based
+  when: ansible_os_family == "Debian"
+  ansible.builtin.include_tasks: apt-unattended-upgrades.yml

@@ -1,0 +1,76 @@
+---
+- name: Ensure group 'containers' exists with GID 10000
+  ansible.builtin.group:
+    name: containers
+    gid: 10000
+
+- name: Create user 'containers' with specific UID/GID
+  ansible.builtin.user:
+    name: containers
+    uid: 10000
+    group: containers
+    shell: /bin/bash
+    create_home: true
+    skeleton: /etc/skel
+
+- name: Ensure destination .ssh directory exists
+  ansible.builtin.file:
+    path: "/home/containers/.ssh"
+    state: directory
+    owner: "containers"
+    group: "containers"
+    mode: "0700"
+
+- name: Determine source authorized_keys file # noqa: var-naming[no-role-prefix]
+  ansible.builtin.set_fact:
+    source_authorized_keys: >-
+      {{
+        '/root/.ssh/authorized_keys'
+        if ansible_user == 'root'
+        else '/home/' ~ ansible_user ~ '/.ssh/authorized_keys'
+      }}
+
+- name: Copy authorized_keys from current user
+  ansible.builtin.copy:
+    remote_src: true
+    src: "{{ source_authorized_keys }}"
+    # src: "/home/{{ ansible_user }}/.ssh/authorized_keys"
+    dest: "/home/containers/.ssh/authorized_keys"
+    owner: containers
+    group: containers
+    mode: "0600"
+
+# #### Probably temp fix
+# - name: Reboot the host
+#   ansible.builtin.reboot:
+#     reboot_timeout: 600
+#     pre_reboot_delay: 5
+#     post_reboot_delay: 10
+
+- name: Ensure .bashrc exists
+  ansible.builtin.file:
+    path: /home/containers/.bashrc
+    state: touch
+    owner: containers
+    group: containers
+    mode: "0644"
+
+- name: Ensure XDG_RUNTIME_DIR is set in .bashrc
+  ansible.builtin.lineinfile:
+    path: "/home/containers/.bashrc"
+    line: "export XDG_RUNTIME_DIR=/run/user/10000"
+    state: present
+    # create: true
+    owner: containers
+    group: containers
+    mode: "0644"
+
+- name: Ensure XDG_RUNTIME_DIR is set in .profile
+  ansible.builtin.lineinfile:
+    path: "/home/containers/.profile"
+    line: "export XDG_RUNTIME_DIR=/run/user/10000"
+    state: present
+    create: true
+    owner: containers
+    group: containers
+    mode: "0644"

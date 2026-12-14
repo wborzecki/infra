@@ -1,0 +1,7 @@
+---
+- name: Ensure vm.overcommit_memory is set to 1
+  ansible.posix.sysctl:
+    name: vm.overcommit_memory
+    value: "1"
+    state: present
+    reload: true

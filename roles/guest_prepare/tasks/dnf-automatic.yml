@@ -1,0 +1,30 @@
+---
+- name: Install dnf-automatic package
+  ansible.builtin.dnf:
+    name: dnf-automatic
+    state: present
+
+- name: Configure automatic DNF updates
+  ansible.builtin.lineinfile:
+    path: /etc/dnf/automatic.conf
+    regexp: "{{ item.regexp }}"
+    line: "{{ item.line }}"
+    backrefs: true
+  loop:
+    - { regexp: "^upgrade_type =.*", line: "upgrade_type = default" }
+    - { regexp: "^apply_updates =.*", line: "apply_updates = yes" }
+    - { regexp: "^random_sleep =.*", line: "random_sleep = 0" }
+    - { regexp: "^download_updates =.*", line: "download_updates = yes" }
+    - { regexp: "^emit_via =.*", line: "emit_via = stdio" }
+
+- name: Enable automatic reboot if needed
+  ansible.builtin.lineinfile:
+    path: /etc/dnf/automatic.conf
+    regexp: "^reboot =.*"
+    line: "reboot = when-needed"
+
+- name: Enable and start dnf-automatic timer
+  ansible.builtin.systemd:
+    name: dnf-automatic.timer
+    enabled: true
+    state: started

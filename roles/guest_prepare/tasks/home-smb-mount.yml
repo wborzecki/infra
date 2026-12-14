@@ -1,0 +1,55 @@
+---
+- name: Ensure required kernel packages for CIFS are installed (RHEL thing)
+  ansible.builtin.package:
+    name:
+      - kernel
+      - kernel-modules
+      - kernel-modules-extra
+    state: present
+
+- name: Ensure CIFS utilities are installed
+  ansible.builtin.package:
+    name: cifs-utils
+    state: present
+
+- name: Ensure cifs module is explicitly loaded into the kernel
+  community.general.modprobe:
+    name: cifs
+    state: present
+
+- name: Ensure /etc/samba directory exists
+  ansible.builtin.file:
+    path: /etc/samba
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Create .smbcreds file with secure permissions
+  ansible.builtin.copy:
+    dest: /etc/samba/.smbcreds
+    content: |
+      username={{ home_samba_username }}
+      password={{ home_samba_password }}
+    owner: root
+    group: root
+    mode: "0400"
+
+- name: Ensure mount point exists for containers user
+  ansible.builtin.file:
+    path: /home/containers/mnt/data
+    state: directory
+    owner: containers
+    group: containers
+    mode: "0755"
+
+- name: Mount the Samba share for containers user
+  ansible.posix.mount:
+    path: /home/containers/mnt/data
+    src: //{{ truenas_shares_ip }}/storage
+    fstype: cifs
+    opts: |-
+      vers=3.1.1,credentials=/etc/samba/.smbcreds,noserverino,x-systemd.automount,uid=10000,gid=10000,defaults,context="system_u:object_r:container_file_t:s0",iocharset=utf8
+    state: mounted
+    dump: 0
+    passno: 0

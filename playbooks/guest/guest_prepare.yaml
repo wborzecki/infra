@@ -1,0 +1,9 @@
+---
+- name: Prepare Proxmox guests for rootless containers
+  hosts: cloud
+  # hosts: docker,podman
+  gather_facts: true
+  become: true
+
+  roles:
+    - role: guest_prepare
