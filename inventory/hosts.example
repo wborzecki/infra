@@ -15,7 +15,6 @@ kasm ansible_host=<ip_address>
 gaming ansible_host=<ip_address>
 registry ansible_host=<ip_address>
 dmz ansible_host=<ip_address>
-# backup ansible_host=<ip_address>
 
 [truenas]
 eric ansible_host=<ip_address> ansible_user=<username>
@@ -70,9 +69,6 @@ cicd
 prod
 registry
 dmz
-
-[backup_server]
-backup
 
 # ======================
 # VARS & PARENTS
