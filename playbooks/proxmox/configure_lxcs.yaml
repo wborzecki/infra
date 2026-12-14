@@ -1,0 +1,88 @@
+---
+- name: Preconfigure LXC containers
+
+  hosts: randy
+  gather_facts: true
+
+  vars:
+    lxc_ids:
+      - 500
+    # directories_by_host_100000:
+    #   - /mnt/containers/igpu
+    directories_by_host_110000:
+      - /mnt/containers/igpu
+      - /srv/vol_restore/igpu
+      - /srv/vol_sync/igpu
+      - /mnt/containers/igpu/comfyui
+      - /mnt/containers/igpu/comfyui/models
+      - /mnt/containers/igpu/immich
+      - /mnt/containers/igpu/immich/model-cache
+      - /mnt/containers/igpu/ollama
+      - /mnt/containers/igpu/ollama/models
+
+  tasks:
+    - name: Allow unprivileged users to send ICMP ping packets
+      ansible.posix.sysctl:
+        name: net.ipv4.ping_group_range
+        value: "0 65535"
+        state: present
+        sysctl_file: /etc/sysctl.d/99-podman-ping.conf
+        reload: true
+
+    - name: Ensure directories exist for user 110000
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: 110000
+        group: 110000
+        mode: "0755"
+      loop: "{{ directories_by_host_110000 }}"
+
+    - name: File Ownership - 110000
+      ansible.builtin.file:
+        path: "{{ item }}"
+        owner: 110000
+        group: 110000
+        recurse: true
+      loop: "{{ directories_by_host_110000 }}"
+
+    - name: Copy LXC config files # noqa: risky-file-permissions
+      ansible.builtin.copy:
+        src: "files/{{ item }}.conf"
+        dest: "/etc/pve/lxc/{{ item }}.conf"
+        # owner: root
+        # group: root
+        # mode: "0644"
+      loop: "{{ lxc_ids }}"
+
+    - name: Start containers
+      ansible.builtin.command: "pct start {{ item }}"
+      loop: "{{ lxc_ids }}"
+      register: start_results
+      changed_when: false
+
+    - name: Wait a bit for containers to boot
+      ansible.builtin.pause:
+        seconds: 5
+
+    - name: Update package manager cache inside container # TODO: auto package manager selection
+      ansible.builtin.command: "pct exec {{ item }} -- dnf makecache"
+      # ansible.builtin.command: "pct exec {{ item }} -- apt-get update"
+      loop: "{{ lxc_ids }}"
+      changed_when: false
+
+    - name: Install openssh-server inside container # TODO: auto package manager selection
+      ansible.builtin.command: "pct exec {{ item }} -- dnf install -y openssh-server"
+      # ansible.builtin.command: "pct exec {{ item }} -- apt-get install -y openssh-server"
+      loop: "{{ lxc_ids }}"
+      changed_when: false
+
+    - name: Enable SSH service
+      ansible.builtin.command: "pct exec {{ item }} -- systemctl enable sshd"
+      loop: "{{ lxc_ids }}"
+      changed_when: false
+
+    - name: Start SSH service
+      ansible.builtin.command: "pct exec {{ item }} -- systemctl start sshd"
+      loop: "{{ lxc_ids }}"
+      changed_when: false
