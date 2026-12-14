@@ -1,0 +1,65 @@
+---
+- name: Install Docker on RHEL if RHEL
+  hosts: docker
+  become: true
+  gather_facts: true
+
+  pre_tasks:
+    - name: Check if hosts are RHEL based
+      when: ansible_os_family == "RedHat"
+      block:
+        - name: Ensure required packages are installed
+          ansible.builtin.dnf:
+            name:
+              - dnf-plugins-core
+            state: present
+
+        - name: TEMP install kernel modules since Rocky 10.1 cloud lacks xt_addrtype
+          ansible.builtin.dnf:
+            name:
+              - kernel-modules
+              - kernel-modules-extra
+            state: present
+
+        - name: (TEMP - iptables compatibility) Create Docker daemon configuration
+          ansible.builtin.copy:
+            # --- seems to be needed for installation ---
+            # --- but maybe updates fix it ---
+            # --- without it - docker containers ---
+            # --- no outbound connection ---
+            # "iptables": false,
+            dest: /etc/docker/daemon.json
+            content: |
+              {
+                "registry-mirrors": ["https://{{ registry_mirror_url }}"]
+              }
+            owner: root
+            group: root
+            mode: "0644"
+
+        # centos <-> rhel
+        - name: Add Docker CE repo
+          ansible.builtin.command: >
+            dnf config-manager --add-repo
+            https://download.docker.com/linux/rhel/docker-ce.repo
+          args:
+            creates: /etc/yum.repos.d/docker-ce.repo
+
+        - name: Install Docker packages
+          ansible.builtin.dnf:
+            name:
+              - docker-ce
+              - docker-ce-cli
+              - containerd.io
+              - docker-buildx-plugin
+              - docker-compose-plugin
+            state: present
+
+        - name: Ensure Docker service is enabled and started
+          ansible.builtin.systemd:
+            name: docker
+            enabled: true
+            state: started
+
+  roles:
+    - role: reboot

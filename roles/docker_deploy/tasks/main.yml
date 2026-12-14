@@ -1,0 +1,88 @@
+---
+- name: Load Vault envs and secrets
+  ansible.builtin.include_role:
+    name: vault_load
+
+- name: Set target directory based on host group # noqa: var-naming[no-role-prefix]
+  ansible.builtin.set_fact:
+    target_dir: "{{ base_dir_root if 'lxc' in group_names else base_dir }}"
+
+- name: Remove existing directory to ensure clean state
+  ansible.builtin.file:
+    path: "{{ target_dir }}/"
+    state: absent
+
+- name: Ensure target directory exists
+  ansible.builtin.file:
+    path: "{{ target_dir }}/"
+    state: directory
+    owner: "{{ 'root' if 'lxc' in group_names else 'wb' }}"
+    group: "{{ 'root' if 'lxc' in group_names else 'wb' }}"
+    mode: "0755"
+
+- name: Create directory structure from templates
+  ansible.builtin.file:
+    path: "{{ target_dir }}/{{ item.path | dirname }}"
+    state: directory
+    owner: "{{ 'root' if 'lxc' in group_names else 'wb' }}"
+    group: "{{ 'root' if 'lxc' in group_names else 'wb' }}"
+    mode: "0755"
+  with_community.general.filetree: "{{ role_path }}/templates/compose/{{ inventory_hostname }}"
+  when: item.state == 'file'
+  loop_control:
+    label: "{{ item.path | dirname }}"
+
+- name: Copy and process templates
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "{{ target_dir }}/{{ item.path | regex_replace('\\.j2$', '') }}"
+    owner: "{{ 'root' if 'lxc' in group_names else 'wb' }}"
+    group: "{{ 'root' if 'lxc' in group_names else 'wb' }}"
+    mode: "0644"
+  with_community.general.filetree: "{{ role_path }}/templates/compose/{{ inventory_hostname }}"
+  when: item.state == 'file'
+  vars:
+    env_all: "{{ hostvars['localhost'].env_all }}"
+    secrets_all: "{{ hostvars['localhost'].secrets_all }}"
+    env_host: "{{ hostvars['localhost'].env_host }}"
+    secrets_host: "{{ hostvars['localhost'].secrets_host }}"
+
+- name: Create Docker network 'proxy' # noqa: var-naming[no-role-prefix]
+  ansible.builtin.command:
+    cmd: "sudo docker network create proxy"
+  register: docker_network
+  ignore_errors: true
+  changed_when: docker_network.rc == 0
+  when: "'proxy' in group_names"
+
+# docker compose
+- name: Find all docker-compose.yml files recursively
+  ansible.builtin.find:
+    paths: "{{ target_dir }}"
+    patterns: "{{ compose_patterns }}"
+    recurse: true
+  register: docker_deploy_compose_files
+  become: true
+
+- name: Display found compose files (optional)
+  ansible.builtin.debug:
+    var: docker_deploy_compose_files.files | map(attribute='path') | list
+  become: true
+
+- name: Run docker compose pull and up for each file
+  community.docker.docker_compose_v2:
+    project_src: "{{ item.path | dirname }}"
+    pull: always
+    state: present
+    remove_orphans: true
+    recreate: always
+  loop: "{{ docker_deploy_compose_files.files }}"
+  loop_control:
+    label: "{{ item.path }}"
+  become: true
+  failed_when: false
+
+- name: Remove existing directory
+  ansible.builtin.file:
+    path: "{{ target_dir }}/"
+    state: absent

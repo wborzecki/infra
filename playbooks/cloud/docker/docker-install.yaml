@@ -1,0 +1,5 @@
+- name: Install docker on debian-based hosts
+  ansible.builtin.import_playbook: install/docker-install-debian.yaml
+
+- name: Install docker on rhel hosts
+  ansible.builtin.import_playbook: install/docker-install-rhel.yaml
