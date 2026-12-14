@@ -3,13 +3,9 @@
 # --- ansible ---
 .ansible
 
-inventory/group_vars/podman/vault.yml
+inventory/group_vars/all/main.yml
 inventory/group_vars/all/vault.yml
 inventory/hosts
-
-inventory/group_vars/
-inventory/host_vars/
-
 
 # --- terraform ---
 terraform/.terraform.lock.hcl

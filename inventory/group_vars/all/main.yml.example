@@ -1,0 +1,3 @@
+---
+vault_addr: "https://hashivault.mydomain.com"
+registry_mirror_url: "oci-registry-mirror.mydomain.com"
