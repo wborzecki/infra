@@ -1,0 +1,51 @@
+---
+### guests
+- name: Prepare all proxmox guests
+  ansible.builtin.import_playbook: guest/guest_prepare.yaml
+
+### backup
+- name: Mount restic share to Proxmox
+  ansible.builtin.import_playbook: backup/configure_proxmox_mounts.yaml
+- name: Mount virtiofs inside vms
+  ansible.builtin.import_playbook: backup/configure_virtiofs.yaml
+- name: Restore restic backups
+  ansible.builtin.import_playbook: backup/restic_restore.yaml
+- name: Configure crontab for restic backups
+  ansible.builtin.import_playbook: backup/crontab_restic.yaml
+
+
+### registry and mirrors
+- name: Prepare registry (deploy containers stack)
+  ansible.builtin.import_playbook: registry/configure.yaml
+- name: Set registry mirrors to all proxmox guests
+  ansible.builtin.import_playbook: registry/set_mirrors.yaml
+
+### docker
+- name: Install docker
+  ansible.builtin.import_playbook: docker/install.yaml
+- name: Deploy docker containers
+  ansible.builtin.import_playbook: docker/deploy.yaml
+
+### podman
+- name: Prepare hosts for podman containers
+  ansible.builtin.import_playbook: podman/configure.yaml
+- name: Create podman secrets
+  ansible.builtin.import_playbook: podman/create_secrets.yaml
+- name: Create podman root secrets
+  ansible.builtin.import_playbook: podman/create_secrets_root.yaml
+- name: Deploy podman containers (template quadlets)
+  ansible.builtin.import_playbook: podman/deploy_reboot.yaml
+
+### fw
+- name: Create nftables rules
+  ansible.builtin.import_playbook: fw/nftables.yaml
+- name: Create iptables rules
+  ansible.builtin.import_playbook: fw/iptables.yaml
+
+### grafana
+- name: Deploy grafana alloy instances
+  ansible.builtin.import_playbook: grafana/alloy.yaml
+
+### DON'T USE ATM - fail2ban
+# - name: Install and configure fail2ban
+#   ansible.builtin.import_playbook: fail2ban/fail2ban.yaml

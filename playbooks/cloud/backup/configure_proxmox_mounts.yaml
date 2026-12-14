@@ -1,5 +1,5 @@
 ---
-- name: Configure Proxmox' virtiofs backup part
+- name: Configure Proxmox' virtiofs backup part - mount restic backup share
   hosts: randy
   serial: 1
   gather_facts: false

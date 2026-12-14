@@ -1,5 +1,5 @@
 ---
-- name: Configure VirtioFS Mount inside VM
+- name: Configure VirtioFS mount inside VM
   hosts: vm
   become: true
   vars:
