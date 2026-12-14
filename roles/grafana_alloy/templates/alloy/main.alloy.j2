@@ -1,0 +1,60 @@
+// --- PROMETHEUS ---
+prometheus.remote_write "forward_metrics" {
+  endpoint { 
+    {% if inventory_hostname == 'o11y' %}
+    url = "{{ prometheus_write_url }}" 
+    {% else %}
+    url = "http://{{ alloy_central_ip }}:{{ alloy_metrics_recv_port }}/api/v1/metrics/write"
+    {% endif %}
+  }
+}
+
+// --- LOKI ---
+loki.write "forward_logs" {
+  endpoint { 
+    {% if inventory_hostname == 'o11y' %}
+    url = "{{ loki_push_url }}" 
+    {% else %}
+    url = "http://{{ alloy_central_ip }}:{{ loki_recv_port }}/loki/api/v1/push" 
+    {% endif %}
+  }
+}
+
+// --- TEMPO ---
+otelcol.exporter.otlp "forward_traces" {
+  client {
+    {% if inventory_hostname == 'o11y' %}
+    endpoint = "{{ tempo_grpc_endpoint }}"
+    {% else %}
+    endpoint = "{{ alloy_central_ip }}:{{ alloy_otlp_grpc_recv_port }}"
+    {% endif %}
+    
+    tls { insecure = true } // harden with certs in production
+  }
+}
+
+// --- PYROSCOPE ---
+pyroscope.write "forward_profiles" {
+  endpoint { 
+    {% if inventory_hostname == 'o11y' %}
+    url = "{{ pyroscope_url }}" 
+    {% else %}
+    url = "http://{{ alloy_central_ip }}:{{ pyroscope_recv_port }}"
+    {% endif %}
+  }
+}
+
+{% if inventory_hostname == 'o11y' %}
+// 
+// --- CENTRAL: RECEIVERS/CONVERTERS/SCRAPERS --- 
+//
+{% include 'central-prometheus.alloy.j2' %}
+{% include 'central-loki.alloy.j2' %}
+{% include 'central-tempo.alloy.j2' %}
+{% include 'central-pyroscope.alloy.j2' %}
+{% endif %}
+
+{% include 'main-prometheus.alloy.j2' %}
+{% include 'main-loki.alloy.j2' %}
+{% include 'main-tempo.alloy.j2' %}
+{% include 'main-pyroscope.alloy.j2' %}

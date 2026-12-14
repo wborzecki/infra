@@ -1,0 +1,37 @@
+---
+- name: Deploy Cluster Observability Mesh
+  hosts: vm
+  become: true
+
+  vars:
+    opnsense_ip: "{{ hostvars['opnsense']['ansible_host'] }}"
+    opnsense_o11y_ip: "{{ hostvars['opnsense_o11y']['ansible_host'] }}"
+
+    mikrotik_crs_ip: "{{ hostvars['crs']['ansible_host'] }}"
+    mikrotik_css_ip: "{{ hostvars['css']['ansible_host'] }}"
+
+    proxmox_node_ip: "{{ hostvars['randy']['ansible_host'] }}"
+
+    truenas_node_ip: "{{ hostvars['eric']['ansible_host'] }}"
+    graphite_exporter_url: "127.0.0.1:9108"
+    truenas_scrutiny_url: "{{ scrutiny_url }}"
+
+    # alloy_edge_bearer_token: ""
+    # alloy_edge_bearer_token: "{{ vault_alloy_bearer_token }}"
+
+    alloy_central_ip: "{{ hostvars['o11y']['ansible_host'] }}"
+    alloy_http_port: 12345
+    alloy_metrics_recv_port: 9997
+    alloy_otlp_grpc_recv_port: 4319
+    alloy_otlp_http_recv_port: 4320
+    loki_recv_port: 9999
+    pyroscope_recv_port: 9998
+
+    # prometheus_write_url: "http://127.0.0.1:9090/api/v1/write" # default port
+    prometheus_write_url: "http://127.0.0.1:9091/api/v1/write"
+    tempo_grpc_endpoint: "127.0.0.1:4317"
+    loki_push_url: "http://127.0.0.1:3100/loki/api/v1/push"
+    pyroscope_url: "http://127.0.0.1:4040"
+
+  roles:
+    - role: grafana_alloy

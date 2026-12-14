@@ -1,0 +1,14 @@
+// --- RECEIVER ---
+loki.source.api "edge_logs" {
+  http {
+    listen_address = "0.0.0.0"
+    listen_port    = {{ loki_recv_port }}
+  }
+  forward_to     = [loki.write.forward_logs.receiver]
+}
+
+// --- OTLP CONVERSION ---
+// OTLP to Loki Converter
+otelcol.exporter.loki "to_loki" {
+  forward_to = [loki.write.forward_logs.receiver]
+}

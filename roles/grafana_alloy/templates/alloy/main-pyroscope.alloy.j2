@@ -1,0 +1,25 @@
+// --- Alloy Agent Internal Profiles ---
+pyroscope.scrape "alloy_self_profiles" {
+  scrape_interval = "60s"
+  targets = [
+    {
+      "__address__" = "localhost:{{ alloy_http_port }}", 
+      "node"    = "{{ ansible_hostname }}",
+      "job"         = "alloy",
+    },
+  ]
+  forward_to = [pyroscope.write.forward_profiles.receiver]
+}
+
+// // --- Application Profiles ---
+// pyroscope.scrape "app_profiles" {
+//   scrape_interval = "60s"
+//   targets = [
+//     {
+//       "__address__" = "localhost:8080", 
+//       "node"    = "{{ ansible_hostname }}",
+//       "job"         = "my-app",
+//     },
+//   ]
+//   forward_to = [pyroscope.write.forward_profiles.receiver]
+// }

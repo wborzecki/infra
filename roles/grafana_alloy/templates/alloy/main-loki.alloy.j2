@@ -1,0 +1,37 @@
+// Stage that attaches the hostname label
+loki.process "add_node_label" {
+  stage.static_labels {
+    values = {
+      node = "{{ ansible_hostname }}",
+    }
+  }
+
+  stage.drop {
+    expression = ".*(level=debug|level=trace|DEBUG|TRACE).*"
+  }
+
+  forward_to = [loki.write.forward_logs.receiver]
+}
+
+// --- Alloy Agent Internal Logs ---
+logging {
+  level    = "info"
+  format   = "logfmt"
+  write_to = [loki.process.add_node_label.receiver]
+}
+
+// --- Linux Systemd Journal Logs ---
+loki.source.journal "os_journal" {
+  max_age    = "12h"
+  forward_to = [loki.process.add_node_label.receiver]
+}
+
+// --- Custom Text Log Files ---
+local.file_match "app_log_files" {
+  path_targets = [{"__path__" = "/var/log/app/*.log"}]
+}
+
+loki.source.file "app_files" {
+  targets    = local.file_match.app_log_files.targets
+  forward_to = [loki.process.add_node_label.receiver]
+}

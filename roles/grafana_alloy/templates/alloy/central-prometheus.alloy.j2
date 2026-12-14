@@ -1,0 +1,102 @@
+// --- RECEIVER ---
+prometheus.receive_http "edge_metrics" {
+  http {
+    listen_address = "0.0.0.0"
+    listen_port    = {{ alloy_metrics_recv_port }}
+  }
+  forward_to     = [prometheus.remote_write.forward_metrics.receiver]
+}
+
+// --- OTLP CONVERSION ---
+otelcol.exporter.prometheus "to_prom" {
+  forward_to = [prometheus.remote_write.forward_metrics.receiver]
+}
+
+// --- OPNsense Metrics ---
+prometheus.scrape "opnsense" {
+  metrics_path = "/metrics"
+  scrape_interval = "60s"
+  targets = [
+    {
+      "__address__" = "{{ opnsense_o11y_ip }}:9100",
+      "node"        = "opnsense",
+      "job"         = "opnsense",
+    },
+  ]
+  forward_to = [prometheus.remote_write.forward_metrics.receiver]
+}
+
+// --- TrueNAS Graphite Exporter Metrics ---
+prometheus.scrape "truenas" {
+  scrape_interval = "60s"
+  targets = [
+    {
+      "__address__" = "{{ graphite_exporter_url }}",
+      "node"        = "eric",
+      "job"         = "truenas_graphite_exporter",
+    },
+  ]
+  forward_to = [prometheus.remote_write.forward_metrics.receiver]
+}
+
+// --- TrueNAS Scrutiny Metrics ---
+prometheus.scrape "truenas_scrutiny" {
+  metrics_path = "/api/metrics"
+
+  scrape_interval = "60s"
+  targets = [
+    {
+      "__address__" = "{{ truenas_scrutiny_url }}",
+      "node"        = "eric",
+      "job"         = "truenas_scrutiny",
+    },
+  ]
+  forward_to = [prometheus.remote_write.forward_metrics.receiver]
+}
+
+// --- SNMP EXPORTER ---
+prometheus.exporter.snmp "network_snmp" {
+  config_file = "/etc/alloy/snmp.yml"
+
+  target "opnsense" {
+    address = "{{ opnsense_o11y_ip }}"
+    module  = "opnsense"
+    auth    = "public_v2"
+
+    labels = {
+      "role" = "firewall",
+      "node" = "opnsense",
+    }
+  }
+
+  target "crs326" {
+    address = "{{ mikrotik_crs_ip }}"
+    module  = "mikrotik"
+    auth    = "public_v2"
+
+    labels = {
+      "role" = "switch",
+      "model" = "CRS326-24G-2S+",
+      "node" = "crs326",
+    }
+  }
+
+  target "css610" {
+    address = "{{ mikrotik_css_ip }}"
+    module  = "mikrotik"
+    auth    = "public_v2"
+
+    labels = {
+      "role" = "switch",
+      "model" = "CSS610-8G-2S+",
+      "node" = "css610",
+    }
+  }
+}
+
+// --- SNMP SCRAPE ---
+prometheus.scrape "scrape_snmp" {
+  scrape_interval = "60s"
+  targets    = prometheus.exporter.snmp.network_snmp.targets
+  forward_to = [prometheus.remote_write.forward_metrics.receiver]
+}

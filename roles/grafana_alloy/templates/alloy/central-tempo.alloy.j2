@@ -1,0 +1,11 @@
+// --- RECEIVER (From Edge & Local Apps) ---
+otelcol.receiver.otlp "central_hub" {
+  grpc { endpoint = "0.0.0.0:{{ alloy_otlp_grpc_recv_port }}" }
+  http { endpoint = "0.0.0.0:{{ alloy_otlp_http_recv_port }}" }
+  output {
+    metrics = [otelcol.exporter.prometheus.to_prom.input]
+    // Bypasses local transform - no edge hostnames overwriting
+    logs    = [otelcol.exporter.loki.to_loki.input]
+    traces  = [otelcol.exporter.otlp.forward_traces.input] 
+  }
+}

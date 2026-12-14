@@ -1,0 +1,40 @@
+// --- Host Machine Metrics (CPU, Mem, Disk) ---
+prometheus.exporter.unix "host_system" {
+}
+
+prometheus.scrape "host_system" {
+  scrape_interval = "60s"
+  // take the unix exporter targets but explicitly append/overwrite the node label
+  targets = [
+    {
+      "__address__" = prometheus.exporter.unix.host_system.targets[0]["__address__"],
+      "node"    = "{{ ansible_hostname }}",
+      "job"         = "node_exporter",
+    },
+  ]
+  forward_to = [prometheus.remote_write.forward_metrics.receiver]
+}
+
+// --- Alloy Agent Internal Metrics ---
+prometheus.scrape "alloy_self" {
+  scrape_interval = "60s"
+  targets = [
+    {
+      "__address__" = "localhost:{{ alloy_http_port }}",
+      "node"    = "{{ ansible_hostname }}",
+      "job"         = "alloy",
+    },
+  ]
+  forward_to = [prometheus.remote_write.forward_metrics.receiver]
+}
+
+// // --- Application Metrics ---
+// prometheus.scrape "app_metrics" {
+//   scrape_interval = "60s"
+//   targets = [{
+//     "__address__" = "localhost:8080",
+//     "node"    = "{{ ansible_hostname }}",
+//     "job"         = "my-app",
+//   }]
+//   forward_to = [prometheus.remote_write.forward_metrics.receiver]
+// }

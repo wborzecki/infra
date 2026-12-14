@@ -1,0 +1,8 @@
+// --- RECEIVER ---
+pyroscope.receive_http "edge_profiles" {
+  http {
+    listen_address = "0.0.0.0"
+    listen_port    = {{ pyroscope_recv_port }}
+  }
+  forward_to     = [pyroscope.write.forward_profiles.receiver]
+}

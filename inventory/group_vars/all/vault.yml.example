@@ -26,3 +26,5 @@ home_samba_username: samba_username
 home_samba_password: samba_password
 
 restic_password: password
+
+scrutiny_url: ip:port

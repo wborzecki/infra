@@ -1,0 +1,35 @@
+---
+- name: Determine configuration type based on hostname string # noqa: var-naming[no-role-prefix]
+  ansible.builtin.set_fact:
+    is_central_hub: "{{ inventory_hostname == 'o11y' }}"
+
+- name: Set target template path # noqa: var-naming[no-role-prefix]
+  ansible.builtin.set_fact:
+    alloy_target_template: "alloy/main.alloy.j2"
+
+- name: Execute upstream Grafana Alloy installer role
+  ansible.builtin.include_role:
+    name: grafana.grafana.alloy
+  vars:
+    alloy_env_file_vars: >-
+      {{
+        {'CUSTOM_ARGS': '--server.http.listen-addr=0.0.0.0:' ~ alloy_http_port}
+        if is_central_hub else {}
+      }}
+    alloy_config: "{{ lookup('template', alloy_target_template) }}"
+
+- name: Ensure Alloy configuration directory exists
+  ansible.builtin.file:
+    path: /etc/alloy
+    state: directory
+    owner: alloy
+    group: alloy
+    mode: "0755"
+
+- name: Deploy snmp.yml generator configuration
+  ansible.builtin.template:
+    src: alloy/snmp.yml.j2
+    dest: /etc/alloy/snmp.yml
+    owner: alloy
+    group: alloy
+    mode: "0640"

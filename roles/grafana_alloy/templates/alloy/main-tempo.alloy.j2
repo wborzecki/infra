@@ -1,0 +1,35 @@
+// Probably to be refactored
+
+// Process traces to inject the node attribute
+otelcol.processor.transform "add_host_context" {
+  error_mode = "ignore"
+
+  trace_statements {
+    context = "resource"
+    statements = [
+      "set(attributes[\"node\"], \"{{ ansible_hostname }}\")",
+    ]
+  }
+
+  output {
+    traces = [otelcol.exporter.otlp.forward_traces.input]
+  }
+}
+
+// --- Alloy Agent Internal Traces ---
+// sampling_fraction = 1.0
+tracing {
+  sampling_fraction = 0.1
+  write_to          = [otelcol.processor.transform.add_host_context.input]
+}
+
+{% if inventory_hostname != 'o11y' %}
+// --- RECEIVER (Network Port Receiver for Application Traces) ---
+otelcol.receiver.otlp "forward_traces" {
+  grpc { endpoint = "0.0.0.0:{{ alloy_otlp_grpc_recv_port }}" }
+  http { endpoint = "0.0.0.0:{{ alloy_otlp_http_recv_port }}" }
+  output {
+    traces = [otelcol.processor.transform.add_host_context.input]
+  }
+}
+{% endif %}
