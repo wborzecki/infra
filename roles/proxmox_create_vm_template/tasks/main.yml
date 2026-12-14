@@ -4,7 +4,7 @@
     state: directory
     mode: "0755"
 
-- name: Download cloud image using wget # noqa: command-instead-of-module
+- name: Download cloud image using wget # noqa: command-instead-of-module var-naming[no-role-prefix]
   ansible.builtin.command:
     cmd: wget -O "{{ image_dir }}/{{ image_file }}" "{{ template_image_url }}"
   register: proxmox_cloud_template_download_result
