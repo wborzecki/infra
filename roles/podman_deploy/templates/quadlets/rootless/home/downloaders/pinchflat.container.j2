@@ -1,0 +1,32 @@
+# [Unit]
+# Description=Pinchflat Container
+# After=network-online.target
+
+# [Container]
+# ContainerName=pinchflat
+# Environment=TZ={{ env_all.time_zone }}
+# AutoUpdate=registry
+# Image=ghcr.io/kieraneglin/pinchflat:latest
+# Label=traefik.enable=true
+# Label=traefik.http.routers.pinchflat.entrypoints=http
+# Label=traefik.http.routers.pinchflat.rule=Host(`pinchflat.{{ env_all.domain_name }}`)
+# Label=traefik.http.middlewares.pinchflat-https-redirect.redirectscheme.scheme=https
+# Label=traefik.http.routers.pinchflat.middlewares=pinchflat-https-redirect
+# Label=traefik.http.routers.pinchflat-secure.entrypoints=https
+# Label=traefik.http.routers.pinchflat-secure.rule=Host(`pinchflat.{{ env_all.domain_name }}`)
+# Label=traefik.http.routers.pinchflat-secure.tls=true
+# Label=traefik.http.routers.pinchflat-secure.service=pinchflat
+# Label=traefik.http.services.pinchflat.loadbalancer.server.port=8945
+# Label=traefik.docker.network=proxy
+# Network=proxy.network
+# NoNewPrivileges=true
+# Pull=newer
+# UserNS=keep-id:uid=10000,gid=10000
+# Volume={{ env_all.ctr_vol_dir }}/pinchflat/config:/config:Z
+# Volume={{ env_all.data_mnt_dir }}/data/pinchflat:/downloads:z
+
+# [Service]
+# Restart=always
+
+# [Install]
+# WantedBy=default.target

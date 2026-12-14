@@ -1,0 +1,48 @@
+[Unit]
+Description=Netbox Container
+# After=network-online.target
+After=netbox-db.service netbox-redis.service
+Requires=netbox-db.service netbox-redis.service
+
+[Container]
+ContainerName=netbox
+AutoUpdate=registry
+Image=lscr.io/linuxserver/netbox:latest
+Environment=PUID=10000
+Environment=PGID=10000
+Environment=TZ={{ env_all.time_zone }}
+Environment=ALLOWED_HOST=*
+Environment=DB_NAME=netbox
+Environment=DB_USER=netbox
+Environment=DB_HOST=netbox-db
+Environment=DB_PORT=5432
+Environment=REDIS_HOST=netbox-redis
+Environment=REDIS_PORT=6379
+Environment=REDIS_DB_TASK=0
+Environment=REDIS_DB_CACHE=1
+Label="traefik.enable=true" 
+Label="traefik.docker.network=proxy" 
+Label="traefik.http.routers.netbox.entrypoints=http" 
+Label="traefik.http.routers.netbox.rule=Host(`netbox.{{ env_all.domain_name }}`)" 
+Label="traefik.http.middlewares.netbox-https-redirect.redirectscheme.scheme=https" 
+Label="traefik.http.routers.netbox.middlewares=netbox-https-redirect" 
+Label="traefik.http.routers.netbox-secure.entrypoints=https" 
+Label="traefik.http.routers.netbox-secure.rule=Host(`netbox.{{ env_all.domain_name }}`)" 
+Label="traefik.http.routers.netbox-secure.tls=true" 
+Label="traefik.http.routers.netbox-secure.service=netbox" 
+Label="traefik.http.services.netbox.loadbalancer.server.port=8000"
+Network=netbox.network
+Network=proxy.network
+Pull=newer
+Secret=netbox_su_email,type=env,target=SUPERUSER_EMAIL
+Secret=netbox_su_password,type=env,target=SUPERUSER_PASSWORD
+Secret=netbox_db_password,type=env,target=DB_PASSWORD
+Secret=netbox_redis_password,type=env,target=REDIS_PASSWORD
+Volume={{ env_all.ctr_vol_dir }}/netbox/netbox/config:/config:Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
+

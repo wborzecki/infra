@@ -1,0 +1,21 @@
+[Unit]
+Description=Paperless-ngx Postgres DB Container
+After=network-online.target
+
+[Container]
+ContainerName=paperless-postgres
+Image=docker.io/postgres:18
+AutoUpdate=registry
+Environment=TZ={{ env_all.time_zone }}
+Environment=POSTGRES_DB=paperless
+Environment=POSTGRES_USER=paperless
+Network=paperless.network
+Pull=newer
+Secret=paperless_postgres_password,type=env,target=POSTGRES_PASSWORD
+Volume={{ env_all.ctr_vol_dir }}/paperless/postgres/data:/var/lib/postgresql:Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

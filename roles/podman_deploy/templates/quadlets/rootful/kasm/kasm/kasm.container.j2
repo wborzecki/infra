@@ -1,0 +1,28 @@
+[Unit]
+Description=KASM Container
+After=network-online.target
+
+[Container]
+ContainerName=kasm
+Image=lscr.io/linuxserver/kasm:latest
+AutoUpdate=registry
+Environment=KASM_PORT=443
+
+Volume={{ env_all.ctr_vol_dir }}/kasm/data:/opt:Z
+Volume={{ env_all.ctr_vol_dir }}/kasm/profiles:/profiles:Z
+Volume=/dev/input:/dev/input
+Volume=/run/udev/data:/run/udev/data
+
+PublishPort=3000:3000
+PublishPort=443:443
+Pull=newer
+
+SecurityLabelDisable=true
+PodmanArgs=--privileged
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target

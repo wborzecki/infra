@@ -1,0 +1,51 @@
+# [Unit]
+# Description=Paperless GPT Container
+# Requires=ollama.service paperless.service
+# After=ollama.service paperless.service
+
+# [Container]
+# ContainerName=paperless-gpt
+# Image=docker.io/icereed/paperless-gpt:latest
+# AutoUpdate=registry
+# Environment=TZ={{ env_all.time_zone }}
+# Environment=PUID=10000
+# Environment=PGID=10000
+# Environment=PAPERLESS_BASE_URL=http://paperless:8000
+# Environment=LLM_PROVIDER=ollama
+# Environment=LLM_MODEL=llama3.2:3b
+# Environment=OLLAMA_HOST=http://ollama:11434
+# Environment=OLLAMA_CONTEXT_LENGTH=8192
+# Environment=TOKEN_LIMIT=1000
+# Environment=LLM_LANGUAGE=Polish
+# Environment=OCR_PROVIDER=llm
+# Environment=VISION_LLM_PROVIDER=ollama
+# Environment=VISION_LLM_MODEL=minicpm-v:8b
+# Environment=AUTO_OCR_TAG=paperless-gpt-ocr-auto
+# Environment=AUTO_TAG=paperless-gpt-auto
+# Environment=MANUAL_TAG=paperless-gpt-manual
+# Environment=PDF_OCR_TAGGING=true
+# Environment=PDF_OCR_COMPLETE_TAG=paperless-gpt-ocr-complete
+# Environment=PDF_UPLOAD=false
+# Environment=LOG_LEVEL=DEBUG
+# Label="traefik.enable=true"
+# Label="traefik.http.routers.paperless-gpt.entrypoints=http"
+# Label="traefik.http.routers.paperless-gpt.rule=Host(`paperless-gpt.{{ env_all.domain_name }}`)"
+# Label="traefik.http.middlewares.paperless-gpt-https-redirect.redirectscheme.scheme=https"
+# Label="traefik.http.routers.paperless-gpt.middlewares=paperless-gpt-https-redirect"
+# Label="traefik.http.routers.paperless-gpt-secure.entrypoints=https"
+# Label="traefik.http.routers.paperless-gpt-secure.rule=Host(`paperless-gpt.{{ env_all.domain_name }}`)"
+# Label="traefik.http.routers.paperless-gpt-secure.tls=true"
+# Label="traefik.http.routers.paperless-gpt-secure.service=paperless-gpt"
+# Label="traefik.http.services.paperless-gpt.loadbalancer.server.port=8080"
+# Label="traefik.docker.network=proxy"
+# Network=proxy.network
+# Network=paperless.network
+# Pull=newer
+# Secret=paperless_api_token,type=env,target=PAPERLESS_API_TOKEN
+# Volume={{ env_all.ctr_vol_dir }}/paperless/paperless-gpt/prompts:/app/prompts
+
+# [Service]
+# Restart=always
+
+# [Install]
+# WantedBy=default.target

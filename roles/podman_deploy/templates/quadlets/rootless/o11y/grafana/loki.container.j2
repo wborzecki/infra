@@ -1,0 +1,22 @@
+[Unit]
+Description=Loki Logging Container
+After=network-online.target
+
+[Container]
+ContainerName=loki
+AutoUpdate=registry
+Image=docker.io/grafana/loki:main
+# User=0:0
+Exec=-config.file=/etc/loki/loki.yml
+Network=grafana.network
+PublishPort=127.0.0.1:3100:3100
+Pull=newer
+SecurityLabelDisable=true
+# UserNS=keep-id:uid=10000,gid=10000
+Volume={{ env_all.ctr_vol_dir }}/loki/config:/etc/loki:Z,U
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

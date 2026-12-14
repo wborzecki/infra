@@ -1,0 +1,20 @@
+[Unit]
+Description=Recyclarr Container
+After=network-online.target
+
+[Container]
+ContainerName=recyclarr
+Environment=TZ={{ env_all.time_zone }}
+Environment=RECYCLARR_CREATE_CONFIG=false
+AutoUpdate=registry
+Image=ghcr.io/recyclarr/recyclarr
+Network=proxy.network
+Pull=newer
+UserNS=keep-id:uid=10000,gid=10000
+Volume={{ env_all.ctr_vol_dir }}/recyclarr/data:/config:Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

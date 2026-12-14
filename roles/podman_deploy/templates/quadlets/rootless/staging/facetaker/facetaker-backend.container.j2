@@ -1,0 +1,28 @@
+# [Unit]
+# Description=Facetaker-Backend Container
+# Requires=facetaker-postgres.service
+# After=network-online.target
+
+# [Container]
+# ContainerName=facetaker-backend
+# Environment=NODE_ENV=production
+# Environment=BACKEND_PORT={{ env_host.facetaker_backend_port }}
+# Environment=POSTGRES_HOST={{ env_host.facetaker_postgres_host }}
+# Environment=POSTGRES_DB={{ env_host.facetaker_postgres_db }}
+# Environment=POSTGRES_USER={{ env_host.facetaker_postgres_user }}
+# Environment=MINIO_ENDPOINT=http://minio:9000
+# Environment=MINIO_USER={{ env_host.facetaker_minio_user }}
+# Environment=REDIS_URL=redis://redis:6379
+# AutoUpdate=registry
+# Image=ghcr.io/wborzecki/facetaker/facetaker-backend:latest
+# Pod=facetaker.pod
+# # Pull=newer
+# Secret=facetaker_postgres_password,type=env,target=POSTGRES_PASSWORD
+# Secret=facetaker_minio_password,type=env,target=MINIO_PASSWORD
+
+# [Service]
+# Restart=always
+
+# [Install]
+# WantedBy=default.target
+# RequiredBy=facetaker-frontend.service

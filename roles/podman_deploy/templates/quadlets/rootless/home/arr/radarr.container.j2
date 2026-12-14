@@ -1,0 +1,31 @@
+[Unit]
+Description=Radarr Container
+After=network-online.target
+
+[Container]
+ContainerName=radarr
+Environment=TZ={{ env_all.time_zone }}
+AutoUpdate=registry
+Image=lscr.io/linuxserver/radarr:latest
+Label=traefik.enable=true
+Label=traefik.http.routers.radarr.entrypoints=http
+Label=traefik.http.routers.radarr.rule=Host(`radarr.{{ env_all.domain_name }}`)
+Label=traefik.http.middlewares.radarr-https-redirect.redirectscheme.scheme=https
+Label=traefik.http.routers.radarr.middlewares=radarr-https-redirect
+Label=traefik.http.routers.radarr-secure.entrypoints=https
+Label=traefik.http.routers.radarr-secure.rule=Host(`radarr.{{ env_all.domain_name }}`)
+Label=traefik.http.routers.radarr-secure.tls=true
+Label=traefik.http.routers.radarr-secure.service=radarr
+Label=traefik.http.services.radarr.loadbalancer.server.port=7878
+Label=traefik.docker.network=proxy
+Network=proxy.network
+Pull=newer
+UserNS=keep-id:uid=10000,gid=10000
+Volume={{ env_all.ctr_vol_dir }}/radarr/data:/config:Z
+Volume={{ env_all.data_mnt_dir }}/data/:/data:z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

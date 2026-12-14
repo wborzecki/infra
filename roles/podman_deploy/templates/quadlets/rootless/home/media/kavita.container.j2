@@ -1,0 +1,31 @@
+[Unit]
+Description=Kavita Container
+After=network-online.target
+
+[Container]
+ContainerName=kavita
+Environment=TZ={{ env_all.time_zone }}
+AutoUpdate=registry
+Image=lscr.io/linuxserver/kavita:latest
+Label=traefik.enable=true
+Label=traefik.http.routers.kavita.entrypoints=http
+Label=traefik.http.routers.kavita.rule=Host(`kavita.{{ env_all.domain_name }}`)
+Label=traefik.http.middlewares.kavita-https-redirect.redirectscheme.scheme=https
+Label=traefik.http.routers.kavita.middlewares=kavita-https-redirect
+Label=traefik.http.routers.kavita-secure.entrypoints=https
+Label=traefik.http.routers.kavita-secure.rule=Host(`kavita.{{ env_all.domain_name }}`)
+Label=traefik.http.routers.kavita-secure.tls=true
+Label=traefik.http.routers.kavita-secure.service=kavita
+Label=traefik.http.services.kavita.loadbalancer.server.port=5000
+Label=traefik.docker.network=proxy
+Network=proxy.network
+NoNewPrivileges=true
+Pull=newer
+Volume={{ env_all.ctr_vol_dir }}/kavita/config:/config:Z
+Volume={{ env_all.data_mnt_dir }}/data/media/books:/data:Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

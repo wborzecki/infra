@@ -1,0 +1,26 @@
+[Unit]
+Description=Syncserver Postgres Container
+After=network-online.target
+
+[Container]
+ContainerName=syncserver-postgres
+AutoUpdate=registry
+Image=docker.io/library/postgres:18
+# EnvironmentFile=%h/.config/sync/postgres.env
+Environment=POSTGRES_USER=postgres
+Environment=POSTGRES_DB=syncserver
+Network=syncserver.network
+Pull=newer
+Volume={{ env_all.ctr_vol_dir }}/syncserver/postgres:/var/lib/postgresql:Z
+Secret=sync_db_password,type=env,target=POSTGRES_PASSWORD
+
+HealthCmd=pg_isready -U sync -d syncserver
+HealthInterval=10s
+Notify=healthy
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
+

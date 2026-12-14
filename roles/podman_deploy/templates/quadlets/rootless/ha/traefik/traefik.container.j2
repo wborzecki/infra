@@ -1,0 +1,45 @@
+[Unit]
+Description=Traefik Container
+After=http.socket https.socket podman.socket
+Requires=http.socket https.socket podman.socket
+
+[Service]
+Sockets=http.socket https.socket
+Restart=always
+
+[Container]
+ContainerName=traefik
+AutoUpdate=registry
+Image=docker.io/traefik:latest
+Label=traefik.enable=true
+Label=traefik.http.routers.traefik.entrypoints=http
+Label=traefik.http.routers.traefik.rule=Host(`traefik-ha.{{ env_all.domain_name }}`)
+Label=traefik.http.middlewares.traefik-auth.basicauth.users={{ env_all.traefik_admin_password_hash }}
+Label=traefik.http.middlewares.traefik-https-redirect.redirectscheme.scheme=https
+Label=traefik.http.middlewares.sslheader.headers.customrequestheaders.X-Forwarded-Proto=https
+Label=traefik.http.routers.traefik.middlewares=traefik-https-redirect
+Label=traefik.http.routers.traefik-secure.entrypoints=https
+Label=traefik.http.routers.traefik-secure.rule=Host(`traefik-ha.{{ env_all.domain_name }}`)
+Label=traefik.http.routers.traefik-secure.middlewares=traefik-auth
+Label=traefik.http.routers.traefik-secure.tls=true
+Label=traefik.http.routers.traefik-secure.tls.certresolver=cloudflare
+Label=traefik.http.routers.traefik-secure.tls.domains[0].main={{ env_all.domain_name }}
+Label=traefik.http.routers.traefik-secure.tls.domains[0].sans=*.{{ env_all.domain_name }}
+Label=traefik.http.routers.traefik-secure.service=api@internal
+Label=traefik.http.services.traefik-secure.loadbalancer.server.port=9999
+Network=proxy.network
+NoNewPrivileges=true
+Notify=true
+Pull=newer
+Secret=traefik_cf_api_email,type=env,target=CF_API_EMAIL
+Secret=traefik_cf_dns_api_token_ha,type=env,target=CF_DNS_API_TOKEN
+SecurityLabelDisable=true
+Volume=/etc/localtime:/etc/localtime:ro
+Volume=/run/user/10000/podman/podman.sock:/var/run/docker.sock
+Volume={{ env_all.ctr_vol_dir }}/traefik/traefik.yml:/traefik.yml:Z
+Volume={{ env_all.ctr_vol_dir }}/traefik/acme.json:/acme.json:Z
+Volume={{ env_all.ctr_vol_dir }}/traefik/config.yml:/config.yml:Z
+Volume={{ env_all.ctr_vol_dir }}/traefik/logs:/var/log/traefik:z
+
+[Install]
+WantedBy=default.target

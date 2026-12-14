@@ -1,0 +1,29 @@
+[Unit]
+Description=Vaultwarden Container
+After=network-online.target
+
+[Container]
+ContainerName=vaultwarden
+AutoUpdate=registry
+Image=docker.io/vaultwarden/server:latest
+Label=traefik.enable=true
+Label=traefik.http.routers.vaultwarden.entrypoints=http
+Label=traefik.http.routers.vaultwarden.rule=Host(`vaultwarden.{{ env_all.domain_name }}`)
+Label=traefik.http.middlewares.vaultwarden-https-redirect.redirectscheme.scheme=https
+Label=traefik.http.routers.vaultwarden.middlewares=vaultwarden-https-redirect
+Label=traefik.http.routers.vaultwarden-secure.entrypoints=https
+Label=traefik.http.routers.vaultwarden-secure.rule=Host(`vaultwarden.{{ env_all.domain_name }}`)
+Label=traefik.http.routers.vaultwarden-secure.tls=true
+Label=traefik.http.routers.vaultwarden-secure.service=vaultwarden
+Label=traefik.http.services.vaultwarden.loadbalancer.server.port=80
+Label=traefik.docker.network=proxy
+Network=proxy.network
+NoNewPrivileges=true
+Pull=newer
+Volume={{ env_all.ctr_vol_dir }}/vaultwarden/:/data:Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

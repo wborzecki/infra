@@ -1,0 +1,22 @@
+[Unit]
+Description=Alertmanager Container
+After=network-online.target
+
+[Container]
+ContainerName=alertmanager
+AutoUpdate=registry
+Image=docker.io/prom/alertmanager
+# User=0:0
+Exec=--config.file=/etc/alertmanager/alertmanager.yml
+Network=grafana.network
+Pull=newer
+PublishPort=127.0.0.1:9093:9093
+SecurityLabelDisable=true
+# UserNS=keep-id:uid=10000,gid=10000
+Volume={{ env_all.ctr_vol_dir }}/alertmanager/config/alertmanager.yml:/etc/alertmanager/alertmanager.yml:Z,U
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

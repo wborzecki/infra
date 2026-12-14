@@ -1,0 +1,30 @@
+[Unit]
+Description=Julia Container
+After=network-online.target
+
+[Container]
+ContainerName=julia
+Environment=TZ={{ env_all.time_zone }}
+AutoUpdate=registry
+Image=registry.borzecki.org/julia:latest
+Label=traefik.enable=true
+Label=traefik.http.routers.julia.entrypoints=http
+Label=traefik.http.routers.julia.rule=Host(`{{ env_all.domain_name_1 }}`)
+Label=traefik.http.middlewares.julia-https-redirect.redirectscheme.scheme=https
+Label=traefik.http.routers.julia.middlewares=julia-https-redirect
+Label=traefik.http.routers.julia-secure.entrypoints=https
+Label=traefik.http.routers.julia-secure.rule=Host(`{{ env_all.domain_name_1 }}`)
+Label=traefik.http.routers.julia-secure.tls=true
+Label=traefik.http.routers.julia-secure.service=julia
+Label=traefik.http.services.julia.loadbalancer.server.port=80
+Label=traefik.docker.network=proxy
+Network=proxy.network
+NoNewPrivileges=true
+# PublishPort=5000:80
+Pull=newer
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

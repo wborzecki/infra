@@ -1,0 +1,20 @@
+# [Unit]
+# Description=Facetaker-Frontend Container
+# Requires=facetaker-backend.service
+# After=network-online.target
+
+# [Container]
+# ContainerName=facetaker-frontend
+# Environment=NODE_ENV=production
+# Environment=VITE_BACKEND_HOST={{ env_host.facetaker_backend_host }}
+# Environment=VITE_BACKEND_PORT={{ env_host.facetaker_backend_port }}
+# AutoUpdate=registry
+# Image=ghcr.io/wborzecki/facetaker/facetaker-frontend:latest
+# Pod=facetaker.pod
+# # Pull=newer
+
+# [Service]
+# Restart=always
+
+# [Install]
+# WantedBy=default.target 

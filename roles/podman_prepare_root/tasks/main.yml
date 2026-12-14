@@ -1,0 +1,56 @@
+---
+- name: Set ip_unprivileged_port_start to 80 permanently
+  ansible.posix.sysctl:
+    name: net.ipv4.ip_unprivileged_port_start
+    value: 80
+    state: present
+    reload: true
+  when: "'proxy' in group_names"
+
+- name: Ensure Podman is installed
+  ansible.builtin.package:
+    name: podman
+    state: present
+
+- name: Ensure Podman root auto-update timer is enabled and started
+  ansible.builtin.systemd:
+    name: podman-auto-update.timer
+    enabled: true
+    state: started
+
+- name: Enable linger for the current user
+  ansible.builtin.command:
+    cmd: loginctl enable-linger containers
+  changed_when: false
+
+- name: Mount shares
+  ansible.builtin.include_tasks: podman_lxc.yml
+
+- name: Ensure container configuration directory exists
+  ansible.builtin.file:
+    path: /etc/containers
+    state: directory
+    mode: "0755"
+
+- name: Create containers.conf file
+  ansible.builtin.copy:
+    dest: /etc/containers/containers.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      [containers]
+      dns_servers = [
+        "192.168.130.1",
+        "192.168.10.1"
+      ]
+  when: inventory_hostname == "cicd"
+
+- name: Ensure root podman.socket is enabled and started
+  ansible.builtin.systemd:
+    name: podman.socket
+    enabled: true
+    state: started
+    scope: system
+  when: inventory_hostname == "cicd"
+  # when: inventory_hostname in ["cicd", "cicd-worker-01", "cicd-worker-02"]

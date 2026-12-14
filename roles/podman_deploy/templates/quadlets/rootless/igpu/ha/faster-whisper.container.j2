@@ -1,0 +1,39 @@
+[Unit]
+Description=Faster Whisper Container
+After=network-online.target
+
+[Container]
+ContainerName=faster-whisper
+Image=lscr.io/linuxserver/faster-whisper:latest
+AutoUpdate=registry
+Environment=TZ={{ env_all.time_zone }}
+Environment=PUID=${PUID:-10000}
+Environment=PGID=${PGID:-10000}
+Environment=WHISPER_MODEL=tiny-int8
+# optional
+Environment=WHISPER_BEAM=1
+# optional
+Environment=WHISPER_LANG=en
+# Environment=WHISPER_LANG=auto
+Label="traefik.enable=true"
+Label="traefik.http.routers.faster-whisper.entrypoints=http"
+Label="traefik.http.routers.faster-whisper.rule=Host(`faster-whisper.{{ env_all.domain_name }}`)"
+Label="traefik.http.middlewares.faster-whisper-https-redirect.redirectscheme.scheme=https"
+Label="traefik.http.routers.faster-whisper.middlewares=faster-whisper-https-redirect"
+Label="traefik.http.routers.faster-whisper-secure.entrypoints=https"
+Label="traefik.http.routers.faster-whisper-secure.rule=Host(`faster-whisper.{{ env_all.domain_name }}`)"
+Label="traefik.http.routers.faster-whisper-secure.tls=true"
+Label="traefik.http.routers.faster-whisper-secure.service=faster-whisper"
+Label="traefik.http.services.faster-whisper.loadbalancer.server.port=10300"
+Label="traefik.docker.network=proxy"
+Network=ha.network
+Network=proxy.network
+# PublishPort=10300:10300
+Pull=newer
+Volume={{ env_all.ctr_vol_dir }}/faster-whisper/data:/config
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

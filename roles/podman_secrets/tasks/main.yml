@@ -1,0 +1,56 @@
+---
+- name: Load Vault envs and secrets
+  ansible.builtin.include_role:
+    name: vault_load
+  no_log: true
+
+- name: Remove already created secrets
+  ansible.builtin.command: "podman secret rm -a"
+  changed_when: false
+
+- name: "Create Podman secrets from all group secrets"
+  containers.podman.podman_secret:
+    name: "{{ item.key }}"
+    data: "{{ item.value }}"
+    state: present
+  loop: "{{ hostvars['localhost'].secrets_all | dict2items }}"
+  no_log: true
+  when:
+    - hostvars['localhost'].secrets_all is defined
+    - hostvars['localhost'].secrets_all | length > 0
+
+- name: "Create Podman secrets from host secrets"
+  containers.podman.podman_secret:
+    name: "{{ item.key }}"
+    data: "{{ item.value }}"
+    state: present
+  loop: "{{ hostvars['localhost'].secrets_host | dict2items }}"
+  no_log: true
+  when:
+    - hostvars['localhost'].secrets_host is defined
+    - hostvars['localhost'].secrets_host | length > 0
+    # - ansible_effective_user_id != "root"
+    - not is_root_user
+
+- name: Create Podman secrets from root host secrets
+  containers.podman.podman_secret:
+    name: "{{ item.key }}"
+    data: "{{ item.value }}"
+    state: present
+  loop: "{{ hostvars['localhost'].secrets_root_host | default({}) | dict2items }}"
+  no_log: true
+  when:
+    - hostvars['localhost'].secrets_root_host is defined
+    - hostvars['localhost'].secrets_root_host | length > 0
+    # - ansible_effective_user_id == "root"
+    - is_root_user
+
+- name: Flush sensitive secret facts from host memory # noqa: var-naming[no-role-prefix]
+  ansible.builtin.set_fact:
+    secrets_all: {}
+    secrets_host: {}
+    secrets_root_host: {}
+    secrets_all_full: omit
+    secrets_full: omit
+    secrets_root_full: omit
+  no_log: true

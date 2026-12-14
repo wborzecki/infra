@@ -1,0 +1,39 @@
+# [Unit]
+# Description=Immich Server Container
+# Requires=immich-redis.service immich-postgres.service
+# After=immich-redis.service immich-postgres.service
+
+# [Container]
+# ContainerName=immich_server
+# Image=ghcr.io/immich-app/immich-server:v3.3.5
+# AutoUpdate=registry
+# AddDevice=/dev/kfd
+# AddDevice=/dev/dri/renderD128
+# AddDevice=/dev/dri/card0
+# GroupAdd=video
+# # GroupAdd=44
+# GroupAdd=39
+# EnvironmentFile=.env
+# HealthCmd=none
+# Label="traefik.enable=true"
+# Label="traefik.http.routers.immich.entrypoints=http"
+# Label="traefik.http.routers.immich.rule=Host(`immich.{{ env_all.domain_name }}`)"
+# Label="traefik.http.middlewares.immich-https-redirect.redirectscheme.scheme=https"
+# Label="traefik.http.routers.immich.middlewares=immich-https-redirect"
+# Label="traefik.http.routers.immich-secure.entrypoints=https"
+# Label="traefik.http.routers.immich-secure.rule=Host(`immich.{{ env_all.domain_name }}`)"
+# Label="traefik.http.routers.immich-secure.tls=true"
+# Label="traefik.http.routers.immich-secure.service=immich"
+# Label="traefik.http.services.immich.loadbalancer.server.port=2283"
+# Label="traefik.docker.network=proxy"
+# Network=immich.network
+# Network=proxy.network
+# Pull=newer
+# Secret=immich_db_password,type=env,target=DB_PASSWORD
+# Volume={{ env_all.data_mnt_dir }}/immich/data:/data:Z
+
+# [Service]
+# Restart=always
+
+# [Install]
+# WantedBy=default.target

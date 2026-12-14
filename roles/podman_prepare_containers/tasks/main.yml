@@ -1,0 +1,84 @@
+---
+- name: Configure proxy host
+  when: "'proxy' in group_names"
+  block:
+    # # podman network create --opt isolate=true proxy
+    # - name: Create 'proxy' network with isolation
+    #   containers.podman.podman_network:
+    #     name: proxy
+    #     state: present
+    #     opt:
+    #       isolate: true
+
+    - name: Ensure Podman root auto-update timer is enabled and started
+      ansible.builtin.systemd:
+        name: podman-auto-update.timer
+        enabled: true
+        state: started
+
+    - name: Enable podman auto-update timer (user)
+      ansible.builtin.systemd:
+        name: podman-auto-update.timer
+        scope: user
+        enabled: true
+        state: started
+
+    - name: Ensure .config/systemd/user directory exists
+      ansible.builtin.file:
+        path: /home/containers/.config/systemd/user
+        state: directory
+        owner: containers
+        group: containers
+        mode: "0755"
+
+    - name: Create http.socket systemd user file (socket activation)
+      ansible.builtin.copy:
+        dest: /home/containers/.config/systemd/user/http.socket
+        content: |
+          [Socket]
+          ListenStream=80
+          FileDescriptorName=http
+          Service=traefik.service
+
+          [Install]
+          WantedBy=sockets.target
+        owner: containers
+        group: containers
+        mode: "0644"
+
+    - name: Create https.socket systemd user file (socket activation)
+      ansible.builtin.copy:
+        dest: /home/containers/.config/systemd/user/https.socket
+        content: |
+          [Socket]
+          ListenDatagram=443
+          ListenStream=443
+          FileDescriptorName=https
+          Service=traefik.service
+
+          [Install]
+          WantedBy=sockets.target
+        owner: containers
+        group: containers
+        mode: "0644"
+
+    - name: Ensure podman.socket is enabled for the user
+      ansible.builtin.systemd:
+        name: podman.socket
+        enabled: true
+        state: started
+        scope: user
+
+    - name: Ensure http.socket is enabled for the user
+      ansible.builtin.systemd:
+        name: http.socket
+        enabled: true
+        # state: started
+        scope: user
+
+    - name: Ensure https.socket is enabled for the user
+      ansible.builtin.systemd:
+        name: https.socket
+        enabled: true
+        # state: started
+        scope: user

@@ -1,0 +1,32 @@
+[Unit]
+Description=Registry Container
+After=network-online.target
+
+[Container]
+ContainerName=registry
+Environment=TZ={{ env_all.time_zone }}
+AutoUpdate=registry
+Image=docker.io/registry:3
+Label=traefik.enable=true
+Label=traefik.http.routers.registry.entrypoints=http
+Label=traefik.http.routers.registry.rule=Host(`registry.{{ env_all.domain_name }}`)
+Label=traefik.http.middlewares.registry-https-redirect.redirectscheme.scheme=https
+Label=traefik.http.routers.registry.middlewares=registry-https-redirect
+Label=traefik.http.routers.registry-secure.entrypoints=https
+Label=traefik.http.routers.registry-secure.rule=Host(`registry.{{ env_all.domain_name }}`)
+Label=traefik.http.routers.registry-secure.tls=true
+Label=traefik.http.routers.registry-secure.service=registry
+Label=traefik.http.services.registry.loadbalancer.server.port=5000
+Label=traefik.docker.network=proxy
+Network=proxy.network
+NoNewPrivileges=true
+Pull=newer
+Volume={{ env_all.ctr_vol_dir }}/registry/data:/var/lib/registry:Z
+Volume={{ env_all.ctr_vol_dir }}/registry/config:/etc/distribution:Z
+# Volume={{ env_all.ctr_vol_dir }}/registry/auth:/auth:Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

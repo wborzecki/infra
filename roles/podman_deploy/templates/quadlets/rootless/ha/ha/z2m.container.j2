@@ -1,0 +1,29 @@
+[Unit]
+Description=Z2M Container
+After=network-online.target
+
+[Container]
+ContainerName=z2m
+AutoUpdate=registry
+Image=docker.io/koenkk/zigbee2mqtt:latest
+Label=traefik.enable=true 
+Label=traefik.http.routers.z2m.entrypoints=http 
+Label=traefik.http.routers.z2m.rule=Host(`z2m.{{ env_all.domain_name }}`) 
+Label=traefik.http.middlewares.z2m-https-redirect.redirectscheme.scheme=https 
+Label=traefik.http.routers.z2m.middlewares=z2m-https-redirect 
+Label=traefik.http.routers.z2m-secure.entrypoints=https 
+Label=traefik.http.routers.z2m-secure.rule=Host(`z2m.{{ env_all.domain_name }}`) 
+Label=traefik.http.routers.z2m-secure.tls=true 
+Label=traefik.http.routers.z2m-secure.service=z2m 
+Label=traefik.http.services.z2m.loadbalancer.server.port=8080 
+Label=traefik.docker.network=proxy
+Network=proxy.network
+Pull=newer
+Volume=/etc/localtime:/etc/localtime:ro
+Volume={{ env_all.ctr_vol_dir }}/z2m/data:/app/data:Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

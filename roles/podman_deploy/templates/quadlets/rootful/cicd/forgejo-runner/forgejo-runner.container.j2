@@ -1,0 +1,27 @@
+[Unit]
+Description=Forgejo Runner Container
+After=network-online.target
+
+[Container]
+AddHost=forgejo.{{ env_all.domain_name }}:host-gateway
+AutoUpdate=registry
+ContainerName=forgejo-runner
+Image=code.forgejo.org/forgejo/runner:13
+User=0:0
+GroupAdd=112
+Exec=forgejo-runner -c /config.yml daemon
+Environment=TZ={{ env_all.time_zone }}
+Pull=newer
+SecurityLabelDisable=true
+Volume=/run/podman/podman.sock:/var/run/docker.sock
+Volume={{ env_all.ctr_vol_dir }}/forgejo-runner/data:/data:Z,U
+Volume={{ env_all.ctr_vol_dir }}/forgejo-runner/config.yml:/config.yml:ro,Z,U
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
+
+# requires settings inside config file
+# options: "--add-host forgejo.{{ env_all.domain_name }}:host-gateway"

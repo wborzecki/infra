@@ -1,0 +1,45 @@
+[Unit]
+Description=Forgejo Container
+After=forgejo-db.service
+Requires=forgejo-db.service
+
+[Container]
+AddHost=woodpecker.{{ env_all.domain_name }}:host-gateway
+AutoUpdate=registry
+ContainerName=forgejo
+Image=codeberg.org/forgejo/forgejo:15-rootless
+Environment=TZ={{ env_all.time_zone }}
+Environment=USER_UID=10000
+Environment=USER_GID=10000
+Environment=FORGEJO__database__DB_TYPE=postgres
+Environment=FORGEJO__database__HOST=forgejo-db:5432
+Environment=FORGEJO__database__NAME=forgejo
+Environment=FORGEJO__database__USER=forgejo
+Label="traefik.enable=true"
+Label="traefik.http.routers.forgejo.entrypoints=http"
+Label="traefik.http.routers.forgejo.rule=Host(`forgejo.{{ env_all.domain_name }}`)"
+Label="traefik.http.middlewares.forgejo-https-redirect.redirectscheme.scheme=https"
+Label="traefik.http.routers.forgejo.middlewares=forgejo-https-redirect"
+Label="traefik.http.routers.forgejo-secure.entrypoints=https"
+Label="traefik.http.routers.forgejo-secure.rule=Host(`forgejo.{{ env_all.domain_name }}`)"
+Label="traefik.http.routers.forgejo-secure.tls=true"
+Label="traefik.http.routers.forgejo-secure.service=forgejo"
+Label="traefik.http.services.forgejo.loadbalancer.server.port=3000"
+Label="traefik.docker.network=proxy"
+Network=forgejo.network
+Network=proxy.network
+PublishPort=2222:2222
+Pull=newer
+Secret=forgejo_db_passwd,type=env,target=FORGEJO__database__PASSWD
+Volume={{ env_all.ctr_vol_dir }}/forgejo/data:/var/lib/gitea:Z,U
+Volume={{ env_all.ctr_vol_dir }}/forgejo/conf:/etc/gitea:Z,U
+Volume=/etc/localtime:/etc/localtime:ro
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
+
+# for webhooks like woodpecker-ci
+# app.ini file needs tuning allowed hosts for webhook

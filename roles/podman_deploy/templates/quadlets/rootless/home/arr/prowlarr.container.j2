@@ -1,0 +1,30 @@
+[Unit]
+Description=Prowlarr Container
+After=network-online.target
+
+[Container]
+ContainerName=prowlarr
+Environment=TZ={{ env_all.time_zone }}
+AutoUpdate=registry
+Image=lscr.io/linuxserver/prowlarr:latest
+Label=traefik.enable=true
+Label=traefik.http.routers.prowlarr.entrypoints=http
+Label=traefik.http.routers.prowlarr.rule=Host(`prowlarr.{{ env_all.domain_name }}`)
+Label=traefik.http.middlewares.prowlarr-https-redirect.redirectscheme.scheme=https
+Label=traefik.http.routers.prowlarr.middlewares=prowlarr-https-redirect
+Label=traefik.http.routers.prowlarr-secure.entrypoints=https
+Label=traefik.http.routers.prowlarr-secure.rule=Host(`prowlarr.{{ env_all.domain_name }}`)
+Label=traefik.http.routers.prowlarr-secure.tls=true
+Label=traefik.http.routers.prowlarr-secure.service=prowlarr
+Label=traefik.http.services.prowlarr.loadbalancer.server.port=9696
+Label=traefik.docker.network=proxy
+Network=proxy.network
+Pull=newer
+UserNS=keep-id:uid=10000,gid=10000
+Volume={{ env_all.ctr_vol_dir }}/prowlarr/data:/config:Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target 

@@ -1,0 +1,40 @@
+[Unit]
+Description=SearXNG Container
+After=network-online.target
+
+[Container]
+AddCapability=CHOWN
+AddCapability=SETGID
+AddCapability=SETUID
+ContainerName=searxng
+DropCapability=all
+Environment=SEARXNG_BASE_URL=https://searxng.{{ env_all.domain_name }}/
+Environment=UWSGI_WORKERS={{ env_host.searxng_uwsgi_workers }}
+Environment=UWSGI_THREADS={{ env_host.searxng_uwsgi_threads }}
+AutoUpdate=registry
+Image=docker.io/searxng/searxng:latest
+Label=traefik.enable=true 
+Label=traefik.docker.network=proxy 
+Label=traefik.http.routers.searxng.entrypoints=http 
+Label=traefik.http.routers.searxng.rule=Host(`searxng.{{ env_all.domain_name }}`) 
+Label=traefik.http.middlewares.searxng-https-redirect.redirectscheme.scheme=https 
+Label=traefik.http.routers.searxng.middlewares=searxng-https-redirect 
+Label=traefik.http.routers.searxng-secure.entrypoints=https 
+Label=traefik.http.routers.searxng-secure.rule=Host(`searxng.{{ env_all.domain_name }}`) 
+Label=traefik.http.routers.searxng-secure.tls=true 
+Label=traefik.http.routers.searxng-secure.service=searxng 
+Label=traefik.http.services.searxng.loadbalancer.server.port=8080
+# Label=traefik.http.routers.searxng-secure.tls.certresolver=cloudflare # individual not wildcard cert
+LogDriver=journald
+# LogOpt=max-size=1m
+# LogOpt=max-file=1
+Network=proxy.network
+Pull=newer
+Volume={{ env_all.ctr_vol_dir }}/searxng/config:/etc/searxng:rw,Z
+Volume={{ env_all.ctr_vol_dir }}/searxng/data:/var/cache/searxng:rw,Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

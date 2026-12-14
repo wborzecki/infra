@@ -1,0 +1,22 @@
+[Unit]
+Description=Pyroscope Profiling Container
+After=network-online.target
+
+[Container]
+ContainerName=pyroscope
+AutoUpdate=registry
+Image=docker.io/grafana/pyroscope:latest
+# User=0:0
+Exec=server --storage-path=/var/lib/pyroscope --api-address=0.0.0.0:4040
+Network=grafana.network
+PublishPort=127.0.0.1:4040:4040
+Pull=newer
+SecurityLabelDisable=true
+# UserNS=keep-id:uid=10000,gid=10000
+Volume={{ env_all.ctr_vol_dir }}/pyroscope/data:/var/lib/pyroscope:Z,U
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

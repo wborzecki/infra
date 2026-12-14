@@ -1,0 +1,31 @@
+[Unit]
+Description=Chaptarr Container
+After=network-online.target
+
+[Container]
+ContainerName=chaptarr
+Environment=TZ={{ env_all.time_zone }}
+AutoUpdate=registry
+Image=docker.io/chaptarr/chaptarr:latest
+Label=traefik.enable=true
+Label=traefik.http.routers.chaptarr.entrypoints=http
+Label=traefik.http.routers.chaptarr.rule=Host(`chaptarr.{{ env_all.domain_name }}`)
+Label=traefik.http.middlewares.chaptarr-https-redirect.redirectscheme.scheme=https
+Label=traefik.http.routers.chaptarr.middlewares=chaptarr-https-redirect
+Label=traefik.http.routers.chaptarr-secure.entrypoints=https
+Label=traefik.http.routers.chaptarr-secure.rule=Host(`chaptarr.{{ env_all.domain_name }}`)
+Label=traefik.http.routers.chaptarr-secure.tls=true
+Label=traefik.http.routers.chaptarr-secure.service=chaptarr
+Label=traefik.http.services.chaptarr.loadbalancer.server.port=8789
+Label=traefik.docker.network=proxy
+Network=proxy.network
+Pull=newer
+UserNS=keep-id:uid=10000,gid=10000
+Volume={{ env_all.ctr_vol_dir }}/chaptarr/data:/config:Z
+Volume={{ env_all.data_mnt_dir }}/data/:/data:z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

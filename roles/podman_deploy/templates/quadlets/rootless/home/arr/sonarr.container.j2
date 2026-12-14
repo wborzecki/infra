@@ -1,0 +1,31 @@
+[Unit]
+Description=Sonarr Container
+After=network-online.target
+
+[Container]
+ContainerName=sonarr
+Environment=TZ={{ env_all.time_zone }}
+AutoUpdate=registry
+Image=lscr.io/linuxserver/sonarr:latest
+Label=traefik.enable=true
+Label=traefik.http.routers.sonarr.entrypoints=http
+Label=traefik.http.routers.sonarr.rule=Host(`sonarr.{{ env_all.domain_name }}`)
+Label=traefik.http.middlewares.sonarr-https-redirect.redirectscheme.scheme=https
+Label=traefik.http.routers.sonarr.middlewares=sonarr-https-redirect
+Label=traefik.http.routers.sonarr-secure.entrypoints=https
+Label=traefik.http.routers.sonarr-secure.rule=Host(`sonarr.{{ env_all.domain_name }}`)
+Label=traefik.http.routers.sonarr-secure.tls=true
+Label=traefik.http.routers.sonarr-secure.service=sonarr
+Label=traefik.http.services.sonarr.loadbalancer.server.port=8989
+Label=traefik.docker.network=proxy
+Network=proxy.network
+Pull=newer
+UserNS=keep-id:uid=10000,gid=10000
+Volume={{ env_all.ctr_vol_dir }}/sonarr/data:/config:Z
+Volume={{ env_all.data_mnt_dir }}/data/:/data:z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,44 @@
+# [Unit]
+# Description=Overleaf Container
+# After=network-online.target
+
+# [Container]
+# ContainerName=overleaf
+# Environment=TZ={{ env_all.time_zone }}
+# Environment="OVERLEAF_APP_NAME=Overleaf CE"
+# Environment="mongodb://mongo/sharelatex"
+# Environment=OVERLEAF_REDIS_HOST=redis
+# Environment=REDIS_HOST=redis
+# Environment="ENABLED_LINKED_FILE_TYPES=project_file,project_output_file"
+# Environment=ENABLE_CONVERSIONS=true
+# Environment=EMAIL_CONFIRMATION_DISABLED=true
+# Environment=SANDBOXED_COMPILES=true
+# Environment="SANDBOXED_COMPILES_HOST_DIR_COMPILES=/home/user/sharelatex_data/data/compiles"
+# Environment="SANDBOXED_COMPILES_HOST_DIR_OUTPUT=/home/user/sharelatex_data/data/output"
+# Environment=DOCKER_RUNNER=true
+# Environment=SANDBOXED_COMPILES_SIBLING_CONTAINERS=true
+# AutoUpdate=registry
+# Image=docker.io/sharelatex/sharelatex:latest
+# Label=traefik.enable=true 
+# Label=traefik.http.routers.overleaf.entrypoints=http 
+# Label=traefik.http.routers.overleaf.rule=Host(`overleaf.{{ env_all.domain_name }}`) 
+# Label=traefik.http.middlewares.overleaf-https-redirect.redirectscheme.scheme=https 
+# Label=traefik.http.routers.overleaf.middlewares=overleaf-https-redirect 
+# Label=traefik.http.routers.overleaf-secure.entrypoints=https 
+# Label=traefik.http.routers.overleaf-secure.rule=Host(`overleaf.{{ env_all.domain_name }}`) 
+# Label=traefik.http.routers.overleaf-secure.tls=true 
+# Label=traefik.http.routers.overleaf-secure.service=overleaf 
+# Label=traefik.http.services.overleaf.loadbalancer.server.port=80 
+# Label=traefik.docker.network=proxy
+# Network=proxy.network
+# Pull=newer
+# # Volume=/etc/localtime:/etc/localtime:ro
+# Volume={{ env_all.ctr_vol_dir }}/overleaf/overleaf/data:/var/lib/overleaf:Z
+# PublishPort=5000:80
+
+
+# [Service]
+# Restart=always
+
+# [Install]
+# WantedBy=default.target

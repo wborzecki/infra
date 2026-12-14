@@ -1,0 +1,35 @@
+# [Unit]
+# Description=Beets Container
+# After=network-online.target
+
+# [Container]
+# ContainerName=beets
+# Environment=TZ={{ env_all.time_zone }}
+# Environment=PUID=10000
+# Environment=PGID=10000
+# AutoUpdate=registry
+# Image=lscr.io/linuxserver/beets:latest
+# Label=traefik.enable=true
+# Label=traefik.http.routers.beets.entrypoints=http
+# Label=traefik.http.routers.beets.rule=Host(`beets.{{ env_all.domain_name }}`)
+# Label=traefik.http.middlewares.beets-https-redirect.redirectscheme.scheme=https
+# Label=traefik.http.routers.beets.middlewares=beets-https-redirect
+# Label=traefik.http.routers.beets-secure.entrypoints=https
+# Label=traefik.http.routers.beets-secure.rule=Host(`beets.{{ env_all.domain_name }}`)
+# Label=traefik.http.routers.beets-secure.tls=true
+# Label=traefik.http.routers.beets-secure.service=beets
+# Label=traefik.http.services.beets.loadbalancer.server.port=8337
+# Label=traefik.docker.network=proxy
+# Network=proxy.network
+# # NoNewPrivileges=true
+# Pull=newer
+# UserNS=keep-id:uid=10000,gid=10000
+# Volume={{ env_all.ctr_vol_dir }}/beets/config:/config:Z
+# Volume={{ env_all.data_mnt_dir }}/data/media/music:/music:z
+# Volume={{ env_all.data_mnt_dir }}/data/beets:/downloads:z
+
+# [Service]
+# Restart=always
+
+# [Install]
+# WantedBy=default.target

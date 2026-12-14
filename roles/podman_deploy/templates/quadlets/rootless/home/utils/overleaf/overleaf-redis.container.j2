@@ -1,0 +1,19 @@
+# [Unit]
+# Description=Overleaf Redis Container
+# After=network-online.target
+
+# [Container]
+# ContainerName=overleaf-redis
+# Environment=TZ={{ env_all.time_zone }}
+# AutoUpdate=registry
+# Image=docker.io/redis:6.2
+# Network=proxy.network
+# Pull=newer
+# # Volume=/etc/localtime:/etc/localtime:ro
+# Volume={{ env_all.ctr_vol_dir }}/overleaf/redis/data:/data:Z
+
+# [Service]
+# Restart=always
+
+# [Install]
+# WantedBy=default.target

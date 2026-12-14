@@ -1,0 +1,20 @@
+[Unit]
+Description=MQTT Container
+After=network-online.target
+
+[Container]
+ContainerName=mqtt
+Exec=mosquitto -c /mosquitto-no-auth.conf
+AutoUpdate=registry
+Image=docker.io/eclipse-mosquitto:latest
+Network=proxy.network
+PublishPort=1883:1883
+Pull=newer
+Volume=/etc/localtime:/etc/localtime:ro
+Volume={{ env_all.ctr_vol_dir }}/mqtt/data:/mosquitto:Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

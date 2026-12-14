@@ -1,0 +1,38 @@
+[Unit]
+Description=Seerr Container
+After=network-online.target
+
+[Container]
+Annotation=run.oci.keep_original_groups=1
+ContainerName=seerr
+Environment=TZ={{ env_all.time_zone }}
+Environment=PORT=5055
+Environment=LOG_LEVEL=debug
+HealthCmd=wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/status || exit 1
+HealthInterval=15s
+HealthRetries=3
+HealthStartPeriod=20s
+HealthTimeout=3s
+AutoUpdate=registry
+Image=ghcr.io/seerr-team/seerr:latest
+Label=traefik.enable=true
+Label=traefik.http.routers.seerr.entrypoints=http
+Label=traefik.http.routers.seerr.rule=Host(`seerr.{{ env_all.domain_name }}`)
+Label=traefik.http.middlewares.seerr-https-redirect.redirectscheme.scheme=https
+Label=traefik.http.routers.seerr.middlewares=seerr-https-redirect
+Label=traefik.http.routers.seerr-secure.entrypoints=https
+Label=traefik.http.routers.seerr-secure.rule=Host(`seerr.{{ env_all.domain_name }}`)
+Label=traefik.http.routers.seerr-secure.tls=true
+Label=traefik.http.routers.seerr-secure.service=seerr
+Label=traefik.http.services.seerr.loadbalancer.server.port=5055
+Label=traefik.docker.network=proxy
+Network=proxy.network
+Pull=newer
+SecurityLabelDisable=true
+Volume={{ env_all.ctr_vol_dir }}/seerr/data:/app/config:U
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,32 @@
+[Unit]
+Description=Home Assistant Container
+After=network-online.target
+
+[Container]
+ContainerName=ha
+Environment=TZ={{ env_all.time_zone }}
+AutoUpdate=registry
+Image=ghcr.io/home-assistant/home-assistant:stable
+# Label=traefik.enable=true 
+# Label=traefik.http.routers.ha.entrypoints=http 
+# Label=traefik.http.routers.ha.rule=Host(`ha.{{ env_all.domain_name }}`) 
+# Label=traefik.http.middlewares.ha-https-redirect.redirectscheme.scheme=https 
+# Label=traefik.http.routers.ha.middlewares=ha-https-redirect 
+# Label=traefik.http.routers.ha-secure.entrypoints=https 
+# Label=traefik.http.routers.ha-secure.rule=Host(`ha.{{ env_all.domain_name }}`) 
+# Label=traefik.http.routers.ha-secure.tls=true 
+# Label=traefik.http.routers.ha-secure.service=ha 
+# Label=traefik.http.services.ha.loadbalancer.server.port=8123 
+# Label=traefik.docker.network=proxy
+# Network=proxy.network
+Network=host
+PublishPort=8123:8123
+Pull=newer
+Volume=/etc/localtime:/etc/localtime:ro
+Volume={{ env_all.ctr_vol_dir }}/ha/config:/config:Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

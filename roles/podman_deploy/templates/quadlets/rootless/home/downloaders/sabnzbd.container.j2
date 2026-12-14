@@ -1,0 +1,31 @@
+[Unit]
+Description=SABnzbd Container
+After=network-online.target
+
+[Container]
+ContainerName=sabnzbd
+Environment=TZ={{ env_all.time_zone }}
+AutoUpdate=registry
+Image=lscr.io/linuxserver/sabnzbd:latest
+Label=traefik.enable=true
+Label=traefik.http.routers.sabnzbd.entrypoints=http
+Label=traefik.http.routers.sabnzbd.rule=Host(`sabnzbd.{{ env_all.domain_name }}`)
+Label=traefik.http.middlewares.sabnzbd-https-redirect.redirectscheme.scheme=https
+Label=traefik.http.routers.sabnzbd.middlewares=sabnzbd-https-redirect
+Label=traefik.http.routers.sabnzbd-secure.entrypoints=https
+Label=traefik.http.routers.sabnzbd-secure.rule=Host(`sabnzbd.{{ env_all.domain_name }}`)
+Label=traefik.http.routers.sabnzbd-secure.tls=true
+Label=traefik.http.routers.sabnzbd-secure.service=sabnzbd
+Label=traefik.http.services.sabnzbd.loadbalancer.server.port=8080
+Label=traefik.docker.network=proxy
+Network=proxy.network
+Pull=newer
+UserNS=keep-id:uid=10000,gid=10000
+Volume={{ env_all.ctr_vol_dir }}/sabnzbd/data:/config:Z
+Volume={{ env_all.data_mnt_dir }}/data/usenet:/data/usenet:z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

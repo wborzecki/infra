@@ -1,0 +1,24 @@
+[Unit]
+Description=Crowdsec Container
+After=network-online.target
+
+[Container]
+ContainerName=crowdsec
+Environment=GID=10000
+Environment="COLLECTIONS={{ env_host.crowdsec_collections_dmz }}
+AutoUpdate=registry
+Image=docker.io/crowdsecurity/crowdsec:latest
+Network=proxy.network
+NoNewPrivileges=true
+Pull=newer
+Volume={{ env_all.ctr_vol_dir }}/crowdsec/config/acquis.yaml:/etc/crowdsec/acquis.yaml:Z
+Volume={{ env_all.ctr_vol_dir }}/crowdsec/config:/etc/crowdsec/:Z
+Volume={{ env_all.ctr_vol_dir }}/crowdsec/db:/var/lib/crowdsec/data:Z
+Volume={{ env_all.ctr_vol_dir }}/traefik/logs:/var/log/traefik/:ro,z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target 
+RequiredBy=bouncer-traefik.service

@@ -1,0 +1,36 @@
+[Unit]
+Description=qBittorrent Container
+After=network-online.target
+
+[Container]
+ContainerName=qbittorrent
+Environment=TZ={{ env_all.time_zone }}
+Environment=WEBUI_PORT=8085
+Environment=TORRENTING_PORT=6881
+Environment=PUID=0
+Environment=PGID=0
+AutoUpdate=registry
+Image=lscr.io/linuxserver/qbittorrent:latest
+Label=traefik.enable=true
+Label=traefik.http.routers.qbittorrent.entrypoints=http
+Label=traefik.http.routers.qbittorrent.rule=Host(`qbittorrent.{{ env_all.domain_name }}`)
+Label=traefik.http.middlewares.qbittorrent-https-redirect.redirectscheme.scheme=https
+Label=traefik.http.routers.qbittorrent.middlewares=qbittorrent-https-redirect
+Label=traefik.http.routers.qbittorrent-secure.entrypoints=https
+Label=traefik.http.routers.qbittorrent-secure.rule=Host(`qbittorrent.{{ env_all.domain_name }}`)
+Label=traefik.http.routers.qbittorrent-secure.tls=true
+Label=traefik.http.routers.qbittorrent-secure.service=qbittorrent
+Label=traefik.http.services.qbittorrent.loadbalancer.server.port=8085
+Label=traefik.docker.network=proxy
+Network=proxy.network
+Pull=newer
+# UserNS=keep-id:uid=10000,gid=10000
+UserNS=keep-id:uid=0,gid=0
+Volume={{ env_all.ctr_vol_dir }}/qbittorrent/data:/config:Z
+Volume={{ env_all.data_mnt_dir }}/data/torrents:/data/torrents/:z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

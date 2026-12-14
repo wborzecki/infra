@@ -1,0 +1,30 @@
+[Unit]
+Description=MkDocs Container
+After=network-online.target
+
+[Container]
+ContainerName=mkdocs
+AutoUpdate=registry
+Image=docker.io/zensical/zensical:latest
+Environment=TZ={{ env_all.time_zone }}
+Label=traefik.enable=true 
+Label=traefik.http.routers.mkdocs.entrypoints=http 
+Label=traefik.http.routers.mkdocs.rule=Host(`mkdocs.{{ env_all.domain_name }}`) 
+Label=traefik.http.middlewares.mkdocs-https-redirect.redirectscheme.scheme=https 
+Label=traefik.http.routers.mkdocs.middlewares=mkdocs-https-redirect 
+Label=traefik.http.routers.mkdocs-secure.entrypoints=https 
+Label=traefik.http.routers.mkdocs-secure.rule=Host(`mkdocs.{{ env_all.domain_name }}`) 
+Label=traefik.http.routers.mkdocs-secure.tls=true 
+Label=traefik.http.routers.mkdocs-secure.service=mkdocs 
+Label=traefik.http.services.mkdocs.loadbalancer.server.port=8000 
+Label=traefik.docker.network=proxy
+Network=proxy.network
+NoNewPrivileges=true
+Pull=newer
+Volume={{ env_all.ctr_vol_dir }}/mkdocs/docs:/docs:Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target 

@@ -1,0 +1,31 @@
+[Unit]
+Description=Lidarr Container
+After=network-online.target
+
+[Container]
+ContainerName=lidarr
+Environment=TZ={{ env_all.time_zone }}
+AutoUpdate=registry
+Image=lscr.io/linuxserver/lidarr:latest
+Label=traefik.enable=true
+Label=traefik.http.routers.lidarr.entrypoints=http
+Label=traefik.http.routers.lidarr.rule=Host(`lidarr.{{ env_all.domain_name }}`)
+Label=traefik.http.middlewares.lidarr-https-redirect.redirectscheme.scheme=https
+Label=traefik.http.routers.lidarr.middlewares=lidarr-https-redirect
+Label=traefik.http.routers.lidarr-secure.entrypoints=https
+Label=traefik.http.routers.lidarr-secure.rule=Host(`lidarr.{{ env_all.domain_name }}`)
+Label=traefik.http.routers.lidarr-secure.tls=true
+Label=traefik.http.routers.lidarr-secure.service=lidarr
+Label=traefik.http.services.lidarr.loadbalancer.server.port=8686
+Label=traefik.docker.network=proxy
+Network=proxy.network
+Pull=newer
+UserNS=keep-id:uid=10000,gid=10000
+Volume={{ env_all.ctr_vol_dir }}/lidarr/data:/config:Z
+Volume={{ env_all.data_mnt_dir }}/data/:/data:z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target 

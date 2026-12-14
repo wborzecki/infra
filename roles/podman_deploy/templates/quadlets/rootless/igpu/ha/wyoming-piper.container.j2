@@ -1,0 +1,34 @@
+[Unit]
+Description=Wyoming Piper Container
+After=network-online.target
+
+[Container]
+ContainerName=wyoming-piper
+Image=docker.io/rhasspy/wyoming-piper
+AutoUpdate=registry
+Exec=--voice en_US-lessac-medium
+Environment=TZ={{ env_all.time_zone }}
+Environment=PUID=${PUID:-10000}
+Environment=PGID=${PGID:-10000}
+Label="traefik.enable=true"
+Label="traefik.http.routers.wyoming-piper.entrypoints=http"
+Label="traefik.http.routers.wyoming-piper.rule=Host(`wyoming-piper.{{ env_all.domain_name }}`)"
+Label="traefik.http.middlewares.wyoming-piper-https-redirect.redirectscheme.scheme=https"
+Label="traefik.http.routers.wyoming-piper.middlewares=wyoming-piper-https-redirect"
+Label="traefik.http.routers.wyoming-piper-secure.entrypoints=https"
+Label="traefik.http.routers.wyoming-piper-secure.rule=Host(`wyoming-piper.{{ env_all.domain_name }}`)"
+Label="traefik.http.routers.wyoming-piper-secure.tls=true"
+Label="traefik.http.routers.wyoming-piper-secure.service=wyoming-piper"
+Label="traefik.http.services.wyoming-piper.loadbalancer.server.port=10200"
+Label="traefik.docker.network=proxy"
+Network=ha.network
+Network=proxy.network
+# PublishPort=10200:10200
+Pull=newer
+Volume={{ env_all.ctr_vol_dir }}/wyoming-piper/data:/data
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

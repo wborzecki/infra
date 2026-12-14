@@ -1,0 +1,49 @@
+[Unit]
+Description=Paperless-ngx Container
+Requires=paperless-postgres.service paperless-redis.service paperless-gotenberg.service paperless-tika.service
+After=paperless-postgres.service paperless-redis.service paperless-gotenberg.service paperless-tika.service
+
+[Container]
+ContainerName=paperless
+Image=ghcr.io/paperless-ngx/paperless-ngx:latest
+AutoUpdate=registry
+UserNS=keep-id:uid=10000,gid=10000
+Environment=TZ={{ env_all.time_zone }}
+Environment=PAPERLESS_REDIS=redis://paperless-redis:6379
+Environment=PAPERLESS_DBHOST=paperless-postgres
+Environment=PAPERLESS_DBNAME=paperless
+Environment=PAPERLESS_DBUSER=paperless
+Environment=PAPERLESS_TIKA_ENABLED=1
+Environment=PAPERLESS_TIKA_GOTENBERG_ENDPOINT=http://paperless-gotenberg:3000
+Environment=PAPERLESS_TIKA_ENDPOINT=http://paperless-tika:9998
+Environment=PAPERLESS_CSRF_TRUSTED_ORIGINS=https://paperless.{{ env_all.domain_name }}
+Environment=PAPERLESS_CONSUMER_RECURSIVE=true
+Environment=PAPERLESS_CONSUMER_DELETE_DUPLICATES=true
+Environment=PAPERLESS_FILENAME_FORMAT={{ '{{' }} original_name {{ '}}' }}
+Label="traefik.enable=true"
+Label="traefik.http.routers.paperless.entrypoints=http"
+Label="traefik.http.routers.paperless.rule=Host(`paperless.{{ env_all.domain_name }}`)"
+Label="traefik.http.middlewares.paperless-https-redirect.redirectscheme.scheme=https"
+Label="traefik.http.routers.paperless.middlewares=paperless-https-redirect"
+Label="traefik.http.routers.paperless-secure.entrypoints=https"
+Label="traefik.http.routers.paperless-secure.rule=Host(`paperless.{{ env_all.domain_name }}`)"
+Label="traefik.http.routers.paperless-secure.tls=true"
+Label="traefik.http.routers.paperless-secure.service=paperless"
+Label="traefik.http.services.paperless.loadbalancer.server.port=8000"
+Label="traefik.docker.network=proxy"
+Network=paperless.network
+Network=proxy.network
+Pull=newer
+# SecurityLabelDisable=true
+Secret=paperless_secret_key,type=env,target=PAPERLESS_SECRET_KEY
+Secret=paperless_postgres_password,type=env,target=PAPERLESS_DBPASS
+Volume={{ env_all.data_mnt_dir }}/paperless/data:/usr/src/paperless/data:Z
+Volume={{ env_all.data_mnt_dir }}/paperless/media:/usr/src/paperless/media:Z
+Volume={{ env_all.data_mnt_dir }}/paperless/export:/usr/src/paperless/export:Z
+Volume={{ env_all.data_mnt_dir }}/paperless/consume:/usr/src/paperless/consume:Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

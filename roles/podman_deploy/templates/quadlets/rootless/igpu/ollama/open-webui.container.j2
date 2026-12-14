@@ -1,0 +1,40 @@
+[Unit]
+Description=Open WebUI Container
+Requires=ollama.service
+After=ollama.service
+
+[Container]
+ContainerName=open-webui
+Image=ghcr.io/open-webui/open-webui:latest
+AddHost=host.containers.internal:host-gateway
+AutoUpdate=registry
+Environment=PUID=${PUID:-10000}
+Environment=PGID=${PGID:-10000}
+Environment=TZ={{ env_all.time_zone }}
+Environment=OLLAMA_BASE_URL=http://ollama:11434
+Environment=ENABLE_RAG_WEB_SEARCH=True
+Environment=RAG_WEB_SEARCH_ENGINE=searxng
+Environment=RAG_WEB_SEARCH_RESULT_COUNT=3
+Environment=RAG_WEB_SEARCH_CONCURRENT_REQUESTS=10
+Environment=SEARXNG_QUERY_URL=http://searxng:8080/search?q=<query>&format=json
+Label="traefik.enable=true"
+Label="traefik.http.routers.chat.entrypoints=http"
+Label="traefik.http.routers.chat.rule=Host(`chat.{{ env_all.domain_name }}`)"
+Label="traefik.http.middlewares.chat-https-redirect.redirectscheme.scheme=https"
+Label="traefik.http.routers.chat.middlewares=chat-https-redirect"
+Label="traefik.http.routers.chat-secure.entrypoints=https"
+Label="traefik.http.routers.chat-secure.rule=Host(`chat.{{ env_all.domain_name }}`)"
+Label="traefik.http.routers.chat-secure.tls=true"
+Label="traefik.http.routers.chat-secure.service=chat"
+Label="traefik.http.services.chat.loadbalancer.server.port=8080"
+Label="traefik.docker.network=proxy"
+Network=proxy.network
+Network=ollama.network
+Pull=newer
+Volume={{ env_all.ctr_vol_dir }}/open-webui/data:/app/backend/data:Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

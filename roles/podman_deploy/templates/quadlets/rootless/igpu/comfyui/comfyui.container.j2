@@ -1,0 +1,49 @@
+[Unit]
+Description=ComfyUI Container
+# After=network-online.target
+After=network-online.target comfyui-build.service
+Wants=comfyui-build.service
+
+[Container]
+ContainerName=comfyui
+Image=registry.borzecki.org/comfyui:latest
+AutoUpdate=registry
+AddDevice=/dev/kfd
+AddDevice=/dev/dri/renderD128
+AddDevice=/dev/dri/card0
+GroupAdd=video
+# GroupAdd=44
+GroupAdd=39
+Ulimit=core=0
+ShmSize=8g
+Environment=AMD_SERIALIZE_KERNEL=3
+Environment=HSA_OVERRIDE_GFX_VERSION=11.0.2
+Environment=TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1
+Environment=TORCHDYNAMO_DISABLE=1
+Environment=TORCHINDUCTOR_DISABLE=1
+Label="traefik.enable=true"
+Label="traefik.http.routers.comfyui.entrypoints=http"
+Label="traefik.http.routers.comfyui.rule=Host(`comfyui.{{ env_all.domain_name }}`)"
+Label="traefik.http.middlewares.comfyui-https-redirect.redirectscheme.scheme=https"
+Label="traefik.http.routers.comfyui.middlewares=comfyui-https-redirect"
+Label="traefik.http.routers.comfyui-secure.entrypoints=https"
+Label="traefik.http.routers.comfyui-secure.rule=Host(`comfyui.{{ env_all.domain_name }}`)"
+Label="traefik.http.routers.comfyui-secure.tls=true"
+Label="traefik.http.routers.comfyui-secure.service=comfyui"
+Label="traefik.http.services.comfyui.loadbalancer.server.port=8188"
+Label="traefik.docker.network=proxy"
+Network=proxy.network
+# Pull=never
+Pull=newer
+Volume={{ env_all.ctr_vol_dir }}/comfyui/config:/app/user:Z
+Volume=/mnt/mp/comfyui/models:/app/models:Z
+Volume={{ env_all.ctr_vol_dir }}/comfyui/output:/app/output:Z
+Volume={{ env_all.ctr_vol_dir }}/comfyui/input:/app/input:Z
+
+[Service]
+# Restart=always
+Restart=on-failure
+TimeoutStartSec=1800
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,50 @@
+[Unit]
+Description=Woodpecker Server Container
+After=network-online.target
+
+[Container]
+AddHost=forgejo.{{ env_all.domain_name }}:host-gateway
+AutoUpdate=registry
+ContainerName=woodpecker-server
+Image=docker.io/woodpeckerci/woodpecker-server:v3
+Environment=WOODPECKER_OPEN=true
+Environment=WOODPECKER_ADMIN={{ main_username }}
+Environment=WOODPECKER_HOST=https://woodpecker.{{ env_all.domain_name }}
+Environment=WOODPECKER_FORGEJO=true
+Environment=WOODPECKER_FORGEJO_URL=https://forgejo.{{ env_all.domain_name }}
+Environment=WOODPECKER_SERVER_ADDR=:8000
+Environment=WOODPECKER_GRPC_ADDR=:9000
+Environment=WOODPECKER_LOG_LEVEL=debug
+Label="traefik.enable=true"
+Label="traefik.docker.network=proxy"
+# web server
+Label="traefik.http.services.woodpecker.loadbalancer.server.port=8000"
+Label="traefik.http.routers.woodpecker.rule=Host(`woodpecker.{{ env_all.domain_name }}`)"
+Label="traefik.http.routers.woodpecker.entrypoints=http"
+Label="traefik.http.routers.woodpecker.middlewares=woodpecker-https-redirect"
+Label="traefik.http.routers.woodpecker-secure.entrypoints=https"
+Label="traefik.http.routers.woodpecker-secure.rule=Host(`woodpecker.{{ env_all.domain_name }}`)"
+Label="traefik.http.routers.woodpecker-secure.tls=true"
+Label="traefik.http.routers.woodpecker-secure.service=woodpecker"
+Label="traefik.http.middlewares.woodpecker-https-redirect.redirectscheme.scheme=https"
+Label="traefik.http.middlewares.woodpecker-https-redirect.redirectscheme.permanent=true"
+# gRPC
+Label="traefik.http.services.woodpecker-grpc.loadbalancer.server.port=9000"
+Label="traefik.http.services.woodpecker-grpc.loadbalancer.server.scheme=h2c"
+Label="traefik.http.routers.woodpecker-grpc-secure.entrypoints=https"
+Label="traefik.http.routers.woodpecker-grpc-secure.rule=Host(`woodpecker-grpc.{{ env_all.domain_name }}`)"
+Label="traefik.http.routers.woodpecker-grpc-secure.tls=true"
+Label="traefik.http.routers.woodpecker-grpc-secure.service=woodpecker-grpc"
+Network=proxy.network
+# Network=woodpecker.network
+Pull=newer
+Secret=woodpecker_forgejo_client_id,type=env,target=WOODPECKER_FORGEJO_CLIENT
+Secret=woodpecker_forgejo_client_secret,type=env,target=WOODPECKER_FORGEJO_SECRET
+Secret=woodpecker_agent_secret,type=env,target=WOODPECKER_AGENT_SECRET
+Volume={{ env_all.ctr_vol_dir }}/woodpecker/data:/var/lib/woodpecker:Z,U
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target 

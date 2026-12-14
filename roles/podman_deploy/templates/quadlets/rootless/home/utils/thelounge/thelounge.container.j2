@@ -1,0 +1,30 @@
+[Unit]
+Description=TheLounge Container
+After=network-online.target
+
+[Container]
+ContainerName=thelounge
+Environment=TZ={{ env_all.time_zone }}
+AutoUpdate=registry
+Image=lscr.io/linuxserver/thelounge:latest
+Label=traefik.enable=true
+Label=traefik.http.routers.thelounge.entrypoints=http
+Label=traefik.http.routers.thelounge.rule=Host(`thelounge.{{ env_all.domain_name }}`)
+Label=traefik.http.middlewares.thelounge-https-redirect.redirectscheme.scheme=https
+Label=traefik.http.routers.thelounge.middlewares=thelounge-https-redirect
+Label=traefik.http.routers.thelounge-secure.entrypoints=https
+Label=traefik.http.routers.thelounge-secure.rule=Host(`thelounge.{{ env_all.domain_name }}`)
+Label=traefik.http.routers.thelounge-secure.tls=true
+Label=traefik.http.routers.thelounge-secure.service=thelounge
+Label=traefik.http.services.thelounge.loadbalancer.server.port=9000
+Label=traefik.docker.network=proxy
+Network=proxy.network
+NoNewPrivileges=true
+Pull=newer
+Volume={{ env_all.ctr_vol_dir }}/thelounge/config:/config:Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

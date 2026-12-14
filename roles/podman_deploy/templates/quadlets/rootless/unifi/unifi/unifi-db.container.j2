@@ -1,0 +1,26 @@
+[Unit]
+Description=Unifi-db Container
+After=network-online.target
+
+[Container]
+Pod=unifi
+AutoUpdate=registry
+Image=docker.io/mongo:8.0
+ContainerName=unifi-db
+Environment=MONGO_INITDB_ROOT_USERNAME=root
+Environment=MONGO_USER=unifi
+Environment=MONGO_DBNAME=unifi
+Environment=MONGO_AUTHSOURCE=admin
+Pod=unifi.pod
+Pull=newer
+Secret=unifi_mongo_initdb_root_pass,type=env,target=MONGO_INITDB_ROOT_PASSWORD
+Secret=unifi_mongo_pass,type=env,target=MONGO_PASS
+Volume={{ env_all.ctr_vol_dir }}/unifi/mongo/data:/data/db:Z
+# Volume=./init-mongo.sh:/docker-entrypoint-initdb.d/init-mongo.sh:ro
+Volume={{ env_all.ctr_vol_dir }}/unifi/mongo/init-mongo.sh:/docker-entrypoint-initdb.d/init-mongo.sh:ro,Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

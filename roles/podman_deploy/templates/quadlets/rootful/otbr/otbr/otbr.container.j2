@@ -1,0 +1,32 @@
+[Unit]
+Description=OpenThread Border Router Container
+After=network-online.target
+
+[Container]
+AddCapability=NET_ADMIN
+AddCapability=NET_RAW
+
+AddDevice=/dev/net/tun
+ContainerName=otbr
+# Environment=RCP_HOST=SLZB-MR5U.local
+Environment=RCP_HOST=192.168.40.21
+Environment=OTBR_WEB_ENABLE="1"
+Environment=OTBR_FIREWALL_MANAGEMENT=0
+Environment=OTBR_FIREWALL_ENABLE=0
+Environment=OTBR_LOG_LEVEL_INT=3
+# Force IPv6 Multicast forwarding enablement
+Environment=OTBR_ENABLE_NAT64=1
+AutoUpdate=registry
+Image=registry.borzecki.org/otbr-tcp:latest
+Network=host
+Pull=newer
+Volume={{ env_all.ctr_vol_dir }}/otbr/data:/var/lib/thread:Z
+
+SecurityLabelDisable=true
+PodmanArgs=--privileged
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

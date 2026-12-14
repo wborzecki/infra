@@ -1,0 +1,23 @@
+[Unit]
+Description=SearXNG Container
+After=network-online.target
+
+[Container]
+ContainerName=searxng
+Image=docker.io/searxng/searxng:latest
+AutoUpdate=registry
+Environment=PUID=${PUID:-10000}
+Environment=PGID=${PGID:-10000}
+Environment=TZ={{ env_all.time_zone }}
+Environment=SEARXNG_BASE_URL=http://searxng:8080
+Network=ollama.network
+Secret=searxng_secret,type=env,target=SEARXNG_SECRET
+Pull=newer
+Volume={{ env_all.ctr_vol_dir }}/searxng/config:/etc/searxng:rw,Z,U
+Volume={{ env_all.ctr_vol_dir }}/searxng/data:/var/cache/searxng:rw,Z,U
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

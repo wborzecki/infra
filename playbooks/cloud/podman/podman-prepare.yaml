@@ -1,0 +1,22 @@
+---
+- name: Podman prepare hosts as root user
+  hosts: podman
+  serial: 1
+  become: true
+  roles:
+    - role: podman_prepare_root
+
+- name: Podman prepare hosts as containers user
+  hosts: podman
+  serial: 1
+  vars:
+    ansible_user: containers
+  roles:
+    - role: podman_prepare_containers
+
+- name: Reboot proxy hosts
+  hosts: podman
+  become: true
+  roles:
+    - role: reboot
+      when: "'proxy' in group_names"

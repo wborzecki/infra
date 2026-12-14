@@ -1,0 +1,32 @@
+[Unit]
+Description=Registry Mirror Container
+After=network-online.target
+
+[Container]
+ContainerName=registry-mirror
+Environment=TZ={{ env_all.time_zone }}
+AutoUpdate=registry
+Image=docker.io/registry:3
+Label=traefik.enable=true
+Label=traefik.http.routers.registry-mirror.entrypoints=http
+Label=traefik.http.routers.registry-mirror.rule=Host(`registry-mirror.{{ env_all.domain_name }}`)
+Label=traefik.http.middlewares.registry-mirror-https-redirect.redirectscheme.scheme=https
+Label=traefik.http.routers.registry-mirror.middlewares=registry-mirror-https-redirect
+Label=traefik.http.routers.registry-mirror-secure.entrypoints=https
+Label=traefik.http.routers.registry-mirror-secure.rule=Host(`registry-mirror.{{ env_all.domain_name }}`)
+Label=traefik.http.routers.registry-mirror-secure.tls=true
+Label=traefik.http.routers.registry-mirror-secure.service=registry-mirror
+Label=traefik.http.services.registry-mirror.loadbalancer.server.port=5000
+Label=traefik.docker.network=proxy
+Network=proxy.network
+NoNewPrivileges=true
+Pull=newer
+Volume={{ env_all.ctr_vol_dir }}/registry-mirror/data:/var/lib/registry:Z
+Volume={{ env_all.ctr_vol_dir }}/registry-mirror/config:/etc/distribution:Z
+# Volume={{ env_all.ctr_vol_dir }}/registry-mirror/auth:/auth:Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

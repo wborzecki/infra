@@ -1,0 +1,31 @@
+[Unit]
+Description=Fusion Container
+After=network-online.target
+
+[Container]
+ContainerName=fusion
+AutoUpdate=registry
+Image=ghcr.io/0x2e/fusion:latest
+Environment=TZ={{ env_all.time_zone }}
+Label=traefik.enable=true 
+Label=traefik.http.routers.fusion.entrypoints=http 
+Label=traefik.http.routers.fusion.rule=Host(`fusion.{{ env_all.domain_name }}`) 
+Label=traefik.http.middlewares.fusion-https-redirect.redirectscheme.scheme=https 
+Label=traefik.http.routers.fusion.middlewares=fusion-https-redirect 
+Label=traefik.http.routers.fusion-secure.entrypoints=https 
+Label=traefik.http.routers.fusion-secure.rule=Host(`fusion.{{ env_all.domain_name }}`) 
+Label=traefik.http.routers.fusion-secure.tls=true 
+Label=traefik.http.routers.fusion-secure.service=fusion 
+Label=traefik.http.services.fusion.loadbalancer.server.port=8080 
+Label=traefik.docker.network=proxy
+Network=proxy.network
+NoNewPrivileges=true
+Pull=newer
+Secret=fusion_password,type=env,target=PASSWORD
+Volume={{ env_all.ctr_vol_dir }}/fusion/data:/data:Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target 

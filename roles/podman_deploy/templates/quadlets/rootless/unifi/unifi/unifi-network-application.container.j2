@@ -1,0 +1,25 @@
+[Unit]
+Description=Unifi Network Application Container
+After=network-online.target
+
+[Container]
+Pod=unifi
+AutoUpdate=registry
+Image=lscr.io/linuxserver/unifi-network-application:latest
+ContainerName=unifi-network-application
+Environment=TZ={{ env_all.time_zone }}
+Environment=MONGO_USER=unifi
+Environment=MONGO_HOST=unifi-db
+Environment=MONGO_PORT=27017
+Environment=MONGO_DBNAME=unifi
+Environment=MONGO_AUTHSOURCE=admin
+Pod=unifi.pod
+Pull=newer
+Volume={{ env_all.ctr_vol_dir }}/unifi/unifi-network-application/data:/config:Z
+Secret=unifi_mongo_pass,type=env,target=MONGO_PASS
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,31 @@
+[Unit]
+Description=Gotify Container
+After=network-online.target
+
+[Container]
+ContainerName=gotify
+AutoUpdate=registry
+Image=docker.io/gotify/server
+Environment=TZ={{ env_all.time_zone }}
+Label="traefik.enable=true" 
+Label="traefik.docker.network=proxy" 
+Label="traefik.http.routers.gotify.entrypoints=http" 
+Label="traefik.http.routers.gotify.rule=Host(`gotify.{{ env_all.domain_name }}`)" 
+Label="traefik.http.middlewares.gotify-https-redirect.redirectscheme.scheme=https" 
+Label="traefik.http.routers.gotify.middlewares=gotify-https-redirect" 
+Label="traefik.http.routers.gotify-secure.entrypoints=https" 
+Label="traefik.http.routers.gotify-secure.rule=Host(`gotify.{{ env_all.domain_name }}`)" 
+Label="traefik.http.routers.gotify-secure.tls=true" 
+Label="traefik.http.routers.gotify-secure.service=gotify" 
+Label="traefik.http.services.gotify.loadbalancer.server.port=80"
+Network=proxy.network
+NoNewPrivileges=true
+Pull=newer
+Volume={{ env_all.ctr_vol_dir }}/gotify:/app/data:Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
+

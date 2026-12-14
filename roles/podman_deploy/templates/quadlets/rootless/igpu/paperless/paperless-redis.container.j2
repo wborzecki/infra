@@ -1,0 +1,18 @@
+[Unit]
+Description=Paperless-ngx Redis Container
+After=network-online.target
+
+[Container]
+ContainerName=paperless-redis
+Image=docker.io/library/redis:8
+AutoUpdate=registry
+Environment=TZ={{ env_all.time_zone }}
+Network=paperless.network
+Pull=newer
+Volume={{ env_all.ctr_vol_dir }}/paperless/redis/data:/data:Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

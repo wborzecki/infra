@@ -1,0 +1,36 @@
+[Unit]
+Description=Woodpecker Agent Container
+After=network-online.target
+# After=woodpecker-server.service
+# Requires=woodpecker-server.service
+
+[Container]
+AddHost=forgejo.{{ env_all.domain_name }}:host-gateway
+AddHost=woodpecker-grpc.{{ env_all.domain_name }}:host-gateway
+AutoUpdate=registry
+ContainerName=woodpecker-agent
+Image=docker.io/woodpeckerci/woodpecker-agent:v3
+User=root
+Exec=agent
+Environment=WOODPECKER_SERVER=woodpecker-grpc.{{ env_all.domain_name }}:443
+#Environment=WOODPECKER_SERVER=woodpecker-server:9000
+# _ defaults to false
+Environment=WOODPECKER_GRPC_SECURE=true
+# _ default
+Environment=WOODPECKER_GRPC_VERIFY=true
+Environment=WOODPECKER_LOG_LEVEL=debug
+Environment=WOODPECKER_BACKEND=docker
+# Environment=WOODPECKER_BACKEND_DOCKER_NETWORK=host
+# Network=host
+Pull=newer
+SecurityLabelDisable=true
+Secret=woodpecker_agent_secret,type=env,target=WOODPECKER_AGENT_SECRET
+Volume={{ env_all.ctr_vol_dir }}/woodpecker-agent/config:/etc/woodpecker:Z,U
+# Volume=/run/user/10000/podman/podman.sock:/var/run/docker.sock
+Volume=/run/podman/podman.sock:/var/run/docker.sock
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

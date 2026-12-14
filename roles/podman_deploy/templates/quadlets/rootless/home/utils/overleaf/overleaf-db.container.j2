@@ -1,0 +1,23 @@
+# [Unit]
+# Description=Overleaf DB Container
+# After=network-online.target
+
+# [Container]
+# AddHost=mongo:127.0.0.1
+# ContainerName=overleaf-db
+# Environment=TZ={{ env_all.time_zone }}
+# Environment=MONGO_INITDB_DATABASE=sharelatex
+# Exec=--replSet overleaf
+# AutoUpdate=registry
+# Image=docker.io/mongo:6.0
+# Network=proxy.network
+# Pull=newer
+# # Volume=/etc/localtime:/etc/localtime:ro
+# Volume={{ env_all.ctr_vol_dir }}/overleaf/mongo/data:/data/db:Z
+# Volume={{ env_all.ctr_vol_dir }}/overleaf/mongo/mongodb-init-replica-set.js:/docker-entrypoint-initdb.d/mongodb-init-replica-set.js:Z
+
+# [Service]
+# Restart=always
+
+# [Install]
+# WantedBy=default.target

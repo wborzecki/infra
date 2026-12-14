@@ -1,0 +1,43 @@
+[Unit]
+Description=Paperless AI Container
+Requires=ollama.service paperless.service
+After=ollama.service paperless.service
+
+[Container]
+ContainerName=paperless-ai
+Image=docker.io/clusterzx/paperless-ai:latest
+AutoUpdate=registry
+Environment=TZ={{ env_all.time_zone }}
+Environment=PUID=10000
+Environment=PGID=10000
+Environment=PAPERLESS_API_URL=http://paperless:8000/api
+Environment=PAPERLESS_USERNAME={{ main_username }}
+Environment=AI_PROVIDER=ollama
+Environment=OLLAMA_API_URL=http://ollama:11434
+Environment=OLLAMA_MODEL=llama3.2:3b
+Environment=RAG_SERVICE_URL=http://localhost:8000
+Environment=RAG_SERVICE_ENABLED=true
+Environment=SCAN_INTERVAL=*/30 * * * *
+Environment=PAPERLESS_URL=http://paperless:8000
+Label="traefik.enable=true"
+Label="traefik.http.routers.paperless-ai.entrypoints=http"
+Label="traefik.http.routers.paperless-ai.rule=Host(`paperless-ai.{{ env_all.domain_name }}`)"
+Label="traefik.http.middlewares.paperless-ai-https-redirect.redirectscheme.scheme=https"
+Label="traefik.http.routers.paperless-ai.middlewares=paperless-ai-https-redirect"
+Label="traefik.http.routers.paperless-ai-secure.entrypoints=https"
+Label="traefik.http.routers.paperless-ai-secure.rule=Host(`paperless-ai.{{ env_all.domain_name }}`)"
+Label="traefik.http.routers.paperless-ai-secure.tls=true"
+Label="traefik.http.routers.paperless-ai-secure.service=paperless-ai"
+Label="traefik.http.services.paperless-ai.loadbalancer.server.port=3000"
+Label="traefik.docker.network=proxy"
+Network=proxy.network
+Network=paperless.network
+Pull=newer
+Secret=paperless_api_token,type=env,target=PAPERLESS_API_TOKEN
+Volume={{ env_all.ctr_vol_dir }}/paperless/paperless-ai/data:/app/data
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

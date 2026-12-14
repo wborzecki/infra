@@ -1,0 +1,17 @@
+[Unit]
+Description=Paperless-ngx Tika Container
+After=network-online.target
+
+[Container]
+ContainerName=paperless-tika
+Image=docker.io/apache/tika:latest
+AutoUpdate=registry
+Environment=TZ={{ env_all.time_zone }}
+Network=paperless.network
+Pull=newer
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

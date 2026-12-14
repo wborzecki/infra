@@ -1,0 +1,22 @@
+[Unit]
+Description=Forgejo Postgres Database Container
+After=network-online.target forgejo-network.service
+Wants=network-online.target
+
+[Container]
+AutoUpdate=registry
+ContainerName=forgejo-db
+Image=docker.io/library/postgres:14
+Environment=TZ={{ env_all.time_zone }}
+Environment=POSTGRES_USER=forgejo
+Environment=POSTGRES_DB=forgejo
+Network=forgejo.network
+Pull=newer
+Secret=forgejo_db_passwd,type=env,target=POSTGRES_PASSWORD
+Volume={{ env_all.ctr_vol_dir }}/forgejo/postgres:/var/lib/postgresql/data:Z,U
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

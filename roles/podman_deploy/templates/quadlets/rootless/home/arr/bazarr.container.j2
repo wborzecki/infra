@@ -1,0 +1,31 @@
+[Unit]
+Description=Bazarr Container
+After=network-online.target
+
+[Container]
+ContainerName=bazarr
+Environment=TZ={{ env_all.time_zone }}
+AutoUpdate=registry
+Image=lscr.io/linuxserver/bazarr:latest
+Label=traefik.enable=true
+Label=traefik.http.routers.bazarr.entrypoints=http
+Label=traefik.http.routers.bazarr.rule=Host(`bazarr.{{ env_all.domain_name }}`)
+Label=traefik.http.middlewares.bazarr-https-redirect.redirectscheme.scheme=https
+Label=traefik.http.routers.bazarr.middlewares=bazarr-https-redirect
+Label=traefik.http.routers.bazarr-secure.entrypoints=https
+Label=traefik.http.routers.bazarr-secure.rule=Host(`bazarr.{{ env_all.domain_name }}`)
+Label=traefik.http.routers.bazarr-secure.tls=true
+Label=traefik.http.routers.bazarr-secure.service=bazarr
+Label=traefik.http.services.bazarr.loadbalancer.server.port=6767
+Label=traefik.docker.network=proxy
+Network=proxy.network
+Pull=newer
+UserNS=keep-id:uid=10000,gid=10000
+Volume={{ env_all.ctr_vol_dir }}/bazarr/data:/config:Z
+Volume={{ env_all.data_mnt_dir }}/data/:/data:z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

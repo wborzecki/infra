@@ -1,0 +1,33 @@
+[Unit]
+Description=Grafana Container
+After=network-online.target
+
+[Container]
+ContainerName=grafana
+AutoUpdate=registry
+Image=docker.io/grafana/grafana-oss:main
+# User=0:0
+Label="traefik.enable=true"
+Label="traefik.http.routers.grafana.entrypoints=http"
+Label="traefik.http.routers.grafana.rule=Host(`grafana.{{ env_all.domain_name }}`)"
+Label="traefik.http.routers.grafana.middlewares=default-whitelist@file"
+Label="traefik.http.middlewares.grafana-https-redirect.redirectscheme.scheme=https"
+Label="traefik.http.routers.grafana.middlewares=grafana-https-redirect"
+Label="traefik.http.routers.grafana-secure.entrypoints=https"
+Label="traefik.http.routers.grafana-secure.rule=Host(`grafana.{{ env_all.domain_name }}`)"
+Label="traefik.http.routers.grafana-secure.tls=true"
+Label="traefik.http.routers.grafana-secure.service=grafana"
+Label="traefik.http.services.grafana.loadbalancer.server.port=3000"
+Label="traefik.docker.network=proxy"
+Network=grafana.network
+Network=proxy.network
+Pull=newer
+SecurityLabelDisable=true
+# UserNS=keep-id:uid=10000,gid=10000
+Volume={{ env_all.ctr_vol_dir }}/grafana/data:/var/lib/grafana:Z,U
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

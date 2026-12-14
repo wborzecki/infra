@@ -1,0 +1,28 @@
+# [Unit]
+# Description=Immich Machine Learning Container
+# After=network-online.target
+
+# [Container]
+# ContainerName=immich_machine_learning
+# Image=ghcr.io/immich-app/immich-machine-learning:v3.3.5
+# AutoUpdate=registry
+# AddDevice=/dev/kfd
+# AddDevice=/dev/dri/renderD128
+# AddDevice=/dev/dri/card0
+# GroupAdd=video
+# GroupAdd=44
+# GroupAdd=39
+# Ulimit=core=0
+# EnvironmentFile=.env
+# HealthCmd=none
+# Network=proxy.network
+# Network=immich.network
+# Pull=newer
+# Secret=immich_db_password,type=env,target=DB_PASSWORD
+# Volume=/mnt/mp/immich/model-cache:/cache:z
+
+# [Service]
+# Restart=always
+
+# [Install]
+# WantedBy=default.target

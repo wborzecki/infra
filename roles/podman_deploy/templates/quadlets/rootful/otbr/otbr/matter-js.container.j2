@@ -1,0 +1,23 @@
+[Unit]
+Description=Matter JS Server Container
+After=network-online.target
+
+[Container]
+ContainerName=matter-js
+AutoUpdate=registry
+Image=ghcr.io/matter-js/matterjs-server:stable
+# Environment=PRIMARY_INTERFACE=eth0
+Network=host
+Pull=newer
+Volume={{ env_all.ctr_vol_dir }}/matter-js/data:/data:Z
+# Volume=/run/dbus:/run/dbus:ro
+Volume=/run/dbus/system_bus_socket:/run/dbus/system_bus_socket:ro
+
+SecurityLabelDisable=true
+PodmanArgs=--privileged
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,20 @@
+[Unit]
+Description=Graphite Exporter Container
+After=network-online.target
+
+[Container]
+ContainerName=graphite-exporter
+AutoUpdate=registry
+Image=docker.io/prom/graphite-exporter
+Exec=--graphite.mapping-config=/tmp/graphite_mapping.conf
+PublishPort=9109:9109/udp
+PublishPort=9109:9109
+PublishPort=127.0.0.1:9108:9108
+Pull=newer
+Volume={{ env_all.ctr_vol_dir }}/graphite-exporter/graphite_mapping.conf:/tmp/graphite_mapping.conf:Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,47 @@
+[Unit]
+Description=Nexus Container
+After=network-online.target
+
+[Container]
+ContainerName=nexus
+Environment=TZ={{ env_all.time_zone }}
+AutoUpdate=registry
+Image=docker.io/sonatype/nexus3:latest
+Label=traefik.enable=true
+# --- Nexus UI (Port 8081) ---
+Label=traefik.http.routers.nexus.entrypoints=http
+Label=traefik.http.routers.nexus.rule=Host(`nexus.{{ env_all.domain_name }}`)
+Label=traefik.http.middlewares.nexus-https-redirect.redirectscheme.scheme=https
+Label=traefik.http.routers.nexus.middlewares=nexus-https-redirect
+Label=traefik.http.routers.nexus-secure.entrypoints=https
+Label=traefik.http.routers.nexus-secure.rule=Host(`nexus.{{ env_all.domain_name }}`)
+Label=traefik.http.routers.nexus-secure.tls=true
+Label=traefik.http.routers.nexus-secure.service=nexus
+Label=traefik.http.services.nexus.loadbalancer.server.port=8081
+# # --- Hosted/Registry (Port 8082) ---
+# Label=traefik.http.routers.nexus-hosted-secure.entrypoints=https
+# Label=traefik.http.routers.nexus-hosted-secure.rule=Host(`nexus-hosted.{{ env_all.domain_name }}`)
+# Label=traefik.http.routers.nexus-hosted-secure.tls=true
+# Label=traefik.http.routers.nexus-hosted-secure.service=nexus-hosted
+# Label=traefik.http.services.nexus-hosted.loadbalancer.server.port=8082
+# # --- Proxy/Cache (Port 8083) ---
+# Label=traefik.http.routers.nexus-proxy-secure.entrypoints=https
+# Label=traefik.http.routers.nexus-proxy-secure.rule=Host(`nexus-proxy.{{ env_all.domain_name }}`)
+# Label=traefik.http.routers.nexus-proxy-secure.tls=true
+# Label=traefik.http.routers.nexus-proxy-secure.service=nexus-proxy
+# Label=traefik.http.services.nexus-proxy.loadbalancer.server.port=8083
+
+Label=traefik.docker.network=proxy
+Network=proxy.network
+NoNewPrivileges=true
+Pull=newer
+SecurityLabelDisable=true
+Volume={{ env_all.ctr_vol_dir }}/nexus/data:/nexus-data:U
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
+
+

@@ -1,0 +1,34 @@
+[Unit]
+Description=Homepage Container
+After=network-online.target
+
+[Container]
+ContainerName=homepage
+Environment=HOMEPAGE_ALLOWED_HOSTS="*"
+AutoUpdate=registry
+Image=ghcr.io/gethomepage/homepage:latest
+Label=traefik.enable=true
+Label=traefik.http.routers.homepage.entrypoints=http
+Label=traefik.http.routers.homepage.rule=Host(`homepage.{{ env_all.domain_name }}`)
+Label=traefik.http.routers.homepage.middlewares=default-whitelist@file
+Label=traefik.http.middlewares.homepage-https-redirect.redirectscheme.scheme=https
+Label=traefik.http.routers.homepage.middlewares=homepage-https-redirect
+Label=traefik.http.routers.homepage-secure.entrypoints=https
+Label=traefik.http.routers.homepage-secure.rule=Host(`homepage.{{ env_all.domain_name }}`)
+Label=traefik.http.routers.homepage-secure.tls=true
+Label=traefik.http.routers.homepage-secure.service=homepage
+Label=traefik.http.services.homepage.loadbalancer.server.port=3000
+Label=traefik.docker.network=proxy
+Network=proxy.network
+NoNewPrivileges=true
+### Doesn't work as pod
+#Pod=homepage.pod
+Pull=newer
+Volume={{ env_all.ctr_vol_dir }}/homepage/data:/app/config:Z
+Volume=/run/user/10000/podman/podman.sock:/var/run/docker.sock:ro
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

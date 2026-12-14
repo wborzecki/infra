@@ -1,0 +1,30 @@
+[Unit]
+Description=Minecraft Container
+After=network-online.target
+
+[Container]
+AddCapability=CAP_NET_RAW
+ContainerName=mc
+Environment=TZ={{ env_all.time_zone }}
+Environment=EULA=TRUE
+Environment=MEMORY=6G
+Environment=TYPE=PAPER
+Environment=VERSION={{ env_host.minecraft_server_version }}
+Environment=MODRINTH_PROJECTS=autotreechop,authmerereloaded,grimac #grimac:2.3.73-f118b5c
+Environment=SKIP_SUDO=true
+Environment=ENABLE_AUTOSTOP=FALSE
+Environment=AUTOPAUSE_TIMEOUT_EST=0
+Environment=AUTOPAUSE_TIMEOUT_INIT=0
+AutoUpdate=registry
+Image=docker.io/itzg/minecraft-server:latest
+Pull=newer
+PublishPort=25565:25565
+StopSignal=SIGINT
+UserNS=keep-id:uid=10000,gid=10000
+Volume={{ env_all.ctr_vol_dir }}/minecraft:/data:Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

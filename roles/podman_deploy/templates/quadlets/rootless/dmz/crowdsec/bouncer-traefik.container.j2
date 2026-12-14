@@ -1,0 +1,20 @@
+[Unit]
+Description=Bouncer-Traefik Container
+After=network-online.target
+
+[Container]
+ContainerName=bouncer-traefik
+Environment=PORT=8081
+Environment=CROWDSEC_AGENT_HOST=crowdsec:8080
+AutoUpdate=registry
+Image=docker.io/fbonalair/traefik-crowdsec-bouncer:latest
+Network=proxy.network
+NoNewPrivileges=true
+Pull=newer
+Secret=crowdsec_bouncer_api_key_dmz,type=env,target=CROWDSEC_BOUNCER_API_KEY
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

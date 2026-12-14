@@ -1,0 +1,57 @@
+[Unit]
+Description=Ollama Container
+After=network-online.target
+
+[Container]
+ContainerName=ollama
+Image=docker.io/ollama/ollama:rocm
+AutoUpdate=registry
+AddDevice=/dev/kfd
+AddDevice=/dev/dri/renderD128
+AddDevice=/dev/dri/card0
+###
+# IPC=host
+###
+Environment=TZ={{ env_all.time_zone }}
+Environment=OLLAMA_KEEP_ALIVE=15m
+Environment=OLLAMA_HOST=0.0.0.0:11434
+Environment=OLLAMA_MODELS=/ollama-models
+Environment=ENABLE_IMAGE_GENERATION=True
+Environment=COMFYUI_BASE_URL=http://comfyui:8188
+###
+Environment=HSA_OVERRIDE_GFX_VERSION=11.0.2
+# Environment=OLLAMA_IGPU_ENABLE=1
+Environment=OLLAMA_FLASH_ATTENTION=0
+Environment=OLLAMA_NO_FP16=1
+####
+Environment=HSA_ENABLE_SDMA=0
+Environment=ROC_ENABLE_PREEMPTION=1
+GroupAdd=video
+# GroupAdd=44
+GroupAdd=39
+Label="traefik.enable=true"
+Label="traefik.http.routers.ollama.entrypoints=http"
+Label="traefik.http.routers.ollama.rule=Host(`ollama.{{ env_all.domain_name }}`)"
+Label="traefik.http.middlewares.ollama-https-redirect.redirectscheme.scheme=https"
+Label="traefik.http.routers.ollama.middlewares=ollama-https-redirect"
+Label="traefik.http.routers.ollama-secure.entrypoints=https"
+Label="traefik.http.routers.ollama-secure.rule=Host(`ollama.{{ env_all.domain_name }}`)"
+Label="traefik.http.routers.ollama-secure.tls=true"
+Label="traefik.http.routers.ollama-secure.service=ollama"
+Label="traefik.http.services.ollama.loadbalancer.server.port=11434"
+Label="traefik.docker.network=proxy"
+# Label="traefik.http.routers.ollama.middlewares=auth"
+# Label="traefik.http.routers.ollama-secure.middlewares=auth"
+# Label="traefik.http.middlewares.auth.basicauth.users=SOME_CREDENTIALS"
+Network=proxy.network
+Network=ollama.network
+Pull=newer
+Ulimit=core=0
+Volume={{ env_all.ctr_vol_dir }}/ollama/data:/root/.ollama:Z
+Volume=/mnt/mp/ollama/models:/ollama-models:z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

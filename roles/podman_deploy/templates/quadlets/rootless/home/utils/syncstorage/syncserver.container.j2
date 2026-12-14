@@ -1,0 +1,49 @@
+[Unit]
+Description=Syncserver Container
+After=network-online.target
+
+[Container]
+ContainerName=syncserver
+AutoUpdate=registry
+Image=ghcr.io/mozilla-services/syncstorage-rs/syncserver-postgres:latest
+Environment=SYNC_HOST=0.0.0.0
+Environment=SYNC_PORT=8000
+# Environment=SYNC_MASTER_SECRET=
+# Environment=SYNC_SYNCSTORAGE__DATABASE_URL=
+# Environment=SYNC_TOKENSERVER__DATABASE_URL=
+Environment=SYNC_TOKENSERVER__ENABLED=true
+Environment=SYNC_TOKENSERVER__RUN_MIGRATIONS=true
+Environment=SYNC_TOKENSERVER__FXA_EMAIL_DOMAIN=api.accounts.firefox.com
+Environment=SYNC_TOKENSERVER__FXA_OAUTH_SERVER_URL=https://oauth.accounts.firefox.com
+Environment=SYNC_TOKENSERVER__INIT_NODE_URL=https://syncserver.{{ env_all.domain_name }}
+Label=traefik.enable=true 
+Label=traefik.docker.network=proxy 
+Label=traefik.http.routers.syncserver.entrypoints=http 
+Label=traefik.http.routers.syncserver.rule=Host(`syncserver.{{ env_all.domain_name }}`) 
+Label=traefik.http.middlewares.syncserver-https-redirect.redirectscheme.scheme=https 
+Label=traefik.http.routers.syncserver.middlewares=syncserver-https-redirect 
+Label=traefik.http.routers.syncserver-secure.entrypoints=https 
+Label=traefik.http.routers.syncserver-secure.rule=Host(`syncserver.{{ env_all.domain_name }}`) 
+Label=traefik.http.routers.syncserver-secure.tls=true 
+Label=traefik.http.routers.syncserver-secure.service=syncserver 
+Label=traefik.http.services.syncserver.loadbalancer.server.port=8000
+Network=proxy.network
+Network=syncserver.network
+PodmanArgs=--platform=linux/amd64
+# PublishPort=8000:8000
+Pull=newer
+Secret=sync_master_secret,type=env,target=SYNC_MASTER_SECRET
+Secret=sync_syncstorage_db_url,type=env,target=SYNC_SYNCSTORAGE__DATABASE_URL
+Secret=sync_tokenserver_db_url,type=env,target=SYNC_TOKENSERVER__DATABASE_URL
+
+HealthCmd=curl -f http://localhost:8000/__heartbeat__
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

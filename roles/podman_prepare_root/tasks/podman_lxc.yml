@@ -1,0 +1,68 @@
+---
+- name: Configure containers storage and subuid/subgid mapping for LXC Podman hosts
+  when: inventory_hostname in groups['lxc'] and inventory_hostname in groups['podman']
+  block:
+    - name: Recursively change ownership of containers home dir
+      ansible.builtin.file:
+        path: /home/containers
+        owner: containers
+        group: containers
+        # recurse: true
+
+    - name: Recursively change ownership of /home/containers/containers
+      ansible.builtin.file:
+        path: /home/containers/mnt
+        owner: containers
+        group: containers
+        # recurse: true
+
+    # - name: Recursively change ownership of /home/containers/containers
+    #   ansible.builtin.file:
+    #     path: /home/containers/containers
+    #     owner: containers
+    #     group: containers
+    #     recurse: true
+
+    - name: Ensure fuse-overlayfs is installed
+      ansible.builtin.package:
+        name: fuse-overlayfs
+        state: present
+
+    - name: Ensure containers configuration directory exists (storage.conf)
+      ansible.builtin.file:
+        path: "/home/containers/.config/containers"
+        state: directory
+        owner: containers
+        group: containers
+        mode: "0755"
+
+    - name: Create Podman storage.conf file
+      ansible.builtin.copy:
+        dest: "/home/containers/.config/containers/storage.conf"
+        owner: containers
+        group: containers
+        mode: "0644"
+        content: |
+          [storage]
+          driver = "overlay"
+
+          [storage.options.overlay]
+          mount_program = "/usr/bin/fuse-overlayfs"
+
+    - name: Set subuid mapping for containers user in LXC
+      ansible.builtin.copy:
+        dest: /etc/subuid
+        content: |
+          containers:20000:40000
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Set subgid mapping for containers user in LXC
+      ansible.builtin.copy:
+        dest: /etc/subgid
+        content: |
+          containers:20000:40000
+        owner: root
+        group: root
+        mode: "0644"

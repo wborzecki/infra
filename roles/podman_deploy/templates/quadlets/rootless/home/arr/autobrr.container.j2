@@ -1,0 +1,30 @@
+[Unit]
+Description=Autobrr Container
+After=network-online.target
+
+[Container]
+ContainerName=autobrr
+Environment=TZ={{ env_all.time_zone }}
+AutoUpdate=registry
+Image=ghcr.io/autobrr/autobrr:latest
+Label=traefik.enable=true
+Label=traefik.http.routers.autobrr.entrypoints=http
+Label=traefik.http.routers.autobrr.rule=Host(`autobrr.{{ env_all.domain_name }}`)
+Label=traefik.http.middlewares.autobrr-https-redirect.redirectscheme.scheme=https
+Label=traefik.http.routers.autobrr.middlewares=autobrr-https-redirect
+Label=traefik.http.routers.autobrr-secure.entrypoints=https
+Label=traefik.http.routers.autobrr-secure.rule=Host(`autobrr.{{ env_all.domain_name }}`)
+Label=traefik.http.routers.autobrr-secure.tls=true
+Label=traefik.http.routers.autobrr-secure.service=autobrr
+Label=traefik.http.services.autobrr.loadbalancer.server.port=7474
+Label=traefik.docker.network=proxy
+Network=proxy.network
+Pull=newer
+UserNS=keep-id:uid=10000,gid=10000
+Volume={{ env_all.ctr_vol_dir }}/autobrr/data:/config:Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

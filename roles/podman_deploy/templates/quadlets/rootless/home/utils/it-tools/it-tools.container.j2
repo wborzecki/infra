@@ -1,0 +1,28 @@
+[Unit]
+Description=IT Tools Container
+After=network-online.target
+
+[Container]
+ContainerName=it-tools
+AutoUpdate=registry
+Image=docker.io/corentinth/it-tools:latest
+Label=traefik.enable=true 
+Label=traefik.docker.network=proxy 
+Label=traefik.http.routers.it-tools.entrypoints=http 
+Label=traefik.http.routers.it-tools.rule=Host(`it-tools.{{ env_all.domain_name }}`) 
+Label=traefik.http.middlewares.it-tools-https-redirect.redirectscheme.scheme=https 
+Label=traefik.http.routers.it-tools.middlewares=it-tools-https-redirect 
+Label=traefik.http.routers.it-tools-secure.entrypoints=https 
+Label=traefik.http.routers.it-tools-secure.rule=Host(`it-tools.{{ env_all.domain_name }}`) 
+Label=traefik.http.routers.it-tools-secure.tls=true 
+Label=traefik.http.routers.it-tools-secure.service=it-tools 
+Label=traefik.http.services.it-tools.loadbalancer.server.port=80
+Network=proxy.network
+Pull=newer
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
+
