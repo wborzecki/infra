@@ -1,0 +1,71 @@
+---
+# --- debian based ---
+- name: Create proxmox cloud image 9001 - debian
+  hosts: randy
+  gather_facts: false
+  vars:
+    image_dir: /root/images
+
+    template_vmid: 9001
+    template_name: cloud-debian
+    template_storage: nvme
+    template_image_url: "https://cdimage.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-amd64.raw"
+
+    image_file: "{{ template_image_url | basename }}"
+    raw_file: "{{ image_file | regex_replace('\\.qcow2$', '.raw') }}"
+    import_file: "{{ image_dir }}/{{ raw_file if image_file.endswith('.qcow2') else image_file }}"
+  roles:
+    - role: proxmox_create_vm_template
+
+- name: Create proxmox cloud image 9002 - ubuntu
+  hosts: randy
+  gather_facts: false
+  vars:
+    image_dir: /root/images
+
+    template_vmid: 9002
+    template_name: cloud-ubuntu
+    template_storage: nvme
+    template_image_url: "https://cloud-images.ubuntu.com/resolute/current/resolute-server-cloudimg-amd64.img"
+
+    image_file: "{{ template_image_url | basename }}"
+    raw_file: "{{ image_file | regex_replace('\\.qcow2$', '.raw') }}"
+    import_file: "{{ image_dir }}/{{ raw_file if image_file.endswith('.qcow2') else image_file }}"
+  roles:
+    - role: proxmox_create_vm_template
+
+# --- rhel based ---
+- name: Create proxmox cloud image 9011 - rocky
+  hosts: randy
+  gather_facts: false
+  vars:
+    image_dir: /root/images
+
+    template_vmid: 9011
+    template_name: cloud-rocky
+    template_storage: nvme
+    template_image_url: "https://dl.rockylinux.org/pub/rocky/10/images/x86_64/Rocky-10-GenericCloud-Base.latest.x86_64.qcow2"
+
+    image_file: "{{ template_image_url | basename }}"
+    raw_file: "{{ image_file | regex_replace('\\.qcow2$', '.raw') }}"
+    import_file: "{{ image_dir }}/{{ raw_file if image_file.endswith('.qcow2') else image_file }}"
+  roles:
+    - role: proxmox_create_vm_template
+
+# --- arch based ---
+- name: Create proxmox cloud image 9021 - arch
+  hosts: randy
+  gather_facts: false
+  vars:
+    image_dir: /root/images
+
+    template_vmid: 9021
+    template_name: cloud-arch
+    template_storage: nvme
+    template_image_url: "https://fastly.mirror.pkgbuild.com/images/latest/Arch-Linux-x86_64-cloudimg.qcow2"
+
+    image_file: "{{ template_image_url | basename }}"
+    raw_file: "{{ image_file | regex_replace('\\.qcow2$', '.raw') }}"
+    import_file: "{{ image_dir }}/{{ raw_file if image_file.endswith('.qcow2') else image_file }}"
+  roles:
+    - role: proxmox_create_vm_template

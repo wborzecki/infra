@@ -1,0 +1,61 @@
+- name: Ensure image directory exists
+  ansible.builtin.file:
+    path: "{{ image_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Download cloud image using wget # noqa: command-instead-of-module
+  ansible.builtin.command:
+    cmd: wget -O "{{ image_dir }}/{{ image_file }}" "{{ template_image_url }}"
+  register: proxmox_cloud_template_download_result
+  changed_when: false
+
+- name: Convert qcow2 to raw if needed
+  ansible.builtin.command: >
+    qemu-img convert -O raw {{ image_dir }}/{{ image_file }} {{ image_dir }}/{{ raw_file }}
+  when: image_file.endswith('.qcow2')
+  changed_when: false
+
+- name: Destroy VM if exists
+  ansible.builtin.command: >
+    qm destroy {{ template_vmid }} --purge
+  changed_when: false
+  failed_when: false
+
+- name: Create VM
+  ansible.builtin.command: >
+    qm create {{ template_vmid }}
+    --memory 2048
+    --net0 virtio,bridge=vmbr0
+    --scsihw virtio-scsi-pci
+    --name {{ template_name }}
+  changed_when: false
+
+- name: Import disk
+  ansible.builtin.command: >
+    qm set {{ template_vmid }}
+    --scsi0 {{ template_storage }}:0,import-from={{ import_file }}
+  changed_when: false
+
+- name: Add Cloud-Init drive
+  ansible.builtin.command: >
+    qm set {{ template_vmid }}
+    --ide2 {{ template_storage }}:cloudinit
+  changed_when: false
+
+- name: Configure boot order
+  ansible.builtin.command: >
+    qm set {{ template_vmid }}
+    --boot order=scsi0
+  changed_when: false
+
+- name: Set serial console
+  ansible.builtin.command: >
+    qm set {{ template_vmid }}
+    --serial0 socket --vga serial0
+  changed_when: false
+
+- name: Convert VM to template
+  ansible.builtin.command: >
+    qm template {{ template_vmid }}
+  changed_when: false
