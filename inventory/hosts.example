@@ -1,0 +1,92 @@
+[lxc]
+igpu ansible_host=<ip_address> 
+
+[vm]
+unifi ansible_host=<ip_address>
+ha ansible_host=<ip_address>
+otbr ansible_host=<ip_address>
+traefik ansible_host=<ip_address>
+home ansible_host=<ip_address>
+o11y ansible_host=<ip_address>
+cicd ansible_host=<ip_address>
+staging ansible_host=<ip_address>
+prod ansible_host=<ip_address>
+kasm ansible_host=<ip_address>
+gaming ansible_host=<ip_address>
+registry ansible_host=<ip_address>
+dmz ansible_host=<ip_address>
+# backup ansible_host=<ip_address>
+
+[truenas]
+eric ansible_host=<ip_address> ansible_user=<username>
+
+[proxmox_ve]
+randy ansible_host=<ip_address> ansible_user=root
+
+[proxmox_backup_server]
+pbs ansible_host=<ip_address> ansible_user=root
+
+[os]
+opnsense ansible_host=<ip_address> ansible_user=<username>
+opnsense_o11y ansible_host=<ip_address>
+
+[switches]
+crs ansible_host=<ip_address>
+css ansible_host=<ip_address>
+
+[ap]
+u6p_l1 ansible_host=<ip_address>
+u6p_l2 ansible_host=<ip_address>
+
+# ======================
+# GROUPS
+# ======================
+
+[docker]
+
+[podman]
+igpu
+unifi
+traefik
+ha
+otbr
+o11y
+cicd
+home
+staging
+prod
+gaming
+kasm
+registry
+dmz
+
+[proxy]
+ha 
+traefik
+home
+igpu
+o11y
+cicd
+prod
+registry
+dmz
+
+[backup_server]
+backup
+
+# ======================
+# VARS & PARENTS
+# ======================
+
+[all:vars]
+ansible_ssh_private_key_file=~/.ssh/id_ed25519
+
+[lxc:vars]
+ansible_user=root
+
+[vm:vars]
+ansible_user=<username>
+
+[cloud:children]
+lxc
+vm
