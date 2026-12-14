@@ -27,6 +27,8 @@ home_samba_password: samba_password
 
 restic_password: password
 
+main_username: your_mainly_used_username
+
 truenas_user: user
 truenas_ingress: ip_addr
 truenas_scrutiny_url: ip:port

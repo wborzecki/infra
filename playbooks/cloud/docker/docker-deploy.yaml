@@ -3,7 +3,7 @@
   hosts: docker
   serial: 1
   vars:
-    base_dir: "/home/wb/compose"
+    base_dir: "/home/{{ main_username }}/compose"
     base_dir_root: "/root/compose"
     # base_dir_truenas: "/home/truenas_admin/compose"
     compose_patterns:
