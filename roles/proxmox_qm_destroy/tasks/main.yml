@@ -1,0 +1,27 @@
+---
+- name: Stop VM if running
+  ansible.builtin.command: >
+    qm status {{ qm_vmid }}
+  register: proxmox_qm_destroy_vm_status
+  changed_when: false
+  failed_when: false
+
+- name: Stop VM gracefully if it is running
+  ansible.builtin.command: >
+    qm shutdown {{ qm_vmid }}
+  when: "'running' in proxmox_qm_destroy_vm_status.stdout"
+  changed_when: true
+  failed_when: false
+
+- name: Force stop VM if shutdown takes too long
+  ansible.builtin.command: >
+    qm stop {{ qm_vmid }}
+  when: "'running' in proxmox_qm_destroy_vm_status.stdout"
+  changed_when: true
+  failed_when: false
+
+- name: Destroy VM if exists
+  ansible.builtin.command: >
+    qm destroy {{ qm_vmid }} --purge
+  changed_when: false
+  failed_when: false

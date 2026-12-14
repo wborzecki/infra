@@ -1,0 +1,47 @@
+---
+- name: Remove all LXCs
+  hosts: randy
+  gather_facts: false
+  vars:
+    lxc_ids:
+      - 500
+
+  tasks:
+    - name: Destroy VMs via role # noqa: var-naming[no-role-prefix]
+      ansible.builtin.include_role:
+        name: proxmox_pct_destroy
+      vars:
+        pct_lxcid: "{{ item }}"
+      loop: "{{ lxc_ids }}"
+
+- name: Remove all qm vms
+  hosts: randy
+  gather_facts: false
+  vars:
+    vm_ids:
+      - 100
+      - 200
+      - 300
+      - 400
+      - 600
+      - 1100
+      - 1300
+      - 1400
+      - 1500
+      - 1600
+      - 1700
+      - 2400
+      - 2500
+      - 5000
+      # - 9001
+      # - 9002
+      # - 9011
+      # - 9021
+
+  tasks:
+    - name: Destroy VMs via role # noqa: var-naming[no-role-prefix]
+      ansible.builtin.include_role:
+        name: proxmox_qm_destroy
+      vars:
+        qm_vmid: "{{ item }}"
+      loop: "{{ vm_ids }}"

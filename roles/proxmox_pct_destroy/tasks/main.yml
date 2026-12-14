@@ -1,0 +1,20 @@
+---
+- name: Check container status
+  ansible.builtin.command: >
+    pct status {{ pct_lxcid }}
+  register: proxmox_pct_destroy_ct_status
+  changed_when: false
+  failed_when: false
+
+- name: Force stop container if shutdown takes too long
+  ansible.builtin.command: >
+    pct stop {{ pct_lxcid }}
+  when: "'running' in proxmox_pct_destroy_ct_status.stdout"
+  changed_when: true
+  failed_when: false
+
+- name: Destroy container if exists
+  ansible.builtin.command: >
+    pct destroy {{ pct_lxcid }}
+  changed_when: false
+  failed_when: false
