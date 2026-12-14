@@ -1,0 +1,39 @@
+# --- general ---
+.vscode
+# --- ansible ---
+.ansible
+
+inventory/group_vars/podman/vault.yml
+inventory/group_vars/all/vault.yml
+inventory/hosts
+
+inventory/group_vars/
+inventory/host_vars/
+
+
+# --- terraform ---
+terraform/.terraform.lock.hcl
+terraform/.*
+terraform/terraform.log
+terraform/terraform-plugin-proxmox.log
+
+**/.terraform/*
+
+*.tfstate
+*.tfstate.*
+
+crash.log
+crash.*.log
+
+*.tfvars.json
+terraform/terraform.tfvars
+terraform/vms_network.auto.tfvars
+
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+.terraformrc
+terraform.rc
+
