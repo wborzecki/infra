@@ -12,7 +12,7 @@ proxmox_terraform_token: terraform-prov@pve!terraform-token <terraform_token>
 proxmox_pbs_ip: pbs_ip
 proxmox_pbs_fingerprint: 'pbs_fingerprint'
 proxmox_pbs_encryption_key: 'pbs_encryption_key'
-proxmox_pbs_username: pve-backup@pbs!pve-randy
+proxmox_pbs_username: pbs_username
 proxmox_pbs_enc: '{pbs_enc}'
 proxmox_pbs_pw: 'pbs_pw'
 proxmox_network_address: ip_address/24
