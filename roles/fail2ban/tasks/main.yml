@@ -1,0 +1,38 @@
+- name: Install Fail2ban (Debian)
+  ansible.builtin.apt:
+    name: fail2ban
+    state: present
+    update_cache: true
+  when: ansible_os_family == "Debian"
+
+- name: Install EPEL repository (Rocky/Alma/RHEL)
+  ansible.builtin.dnf:
+    name: epel-release
+    state: present
+  when: ansible_os_family == "RedHat"
+
+- name: Install Fail2ban (RHEL/CentOS)
+  ansible.builtin.dnf:
+    name: fail2ban
+    state: present
+    update_cache: true
+  when: ansible_os_family == "RedHat"
+
+- name: Deploy jail.local configuration
+  ansible.builtin.copy:
+    src: jail.local
+    dest: /etc/fail2ban/jail.local
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Ensure fail2ban service is enabled and started
+  ansible.builtin.service:
+    name: fail2ban
+    state: started
+    enabled: true
+
+- name: Reload fail2ban
+  ansible.builtin.service:
+    name: fail2ban
+    state: reloaded

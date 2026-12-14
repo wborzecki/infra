@@ -1,0 +1,16 @@
+[DEFAULT]
+bantime  = 10m
+findtime = 10m
+maxretry = 5
+backend  = systemd
+
+# Never ban yourself, could add YOUR_PUBLIC_IP
+ignoreip = 127.0.0.1/8 ::1 
+
+# Use firewall backend (modern default)
+banaction = nftables-multiport
+
+[sshd]
+enabled = true
+port    = ssh
+logpath = %(sshd_log)s
