@@ -1,0 +1,60 @@
+---
+# linuxserver.io image - doesn't support env variables for db
+
+services:
+  nextcloud:
+    image: lscr.io/linuxserver/nextcloud:latest
+    container_name: nextcloud
+    environment:
+      - PUID=568
+      - PGID=568
+      - TZ={{ env_all.time_zone }}
+    volumes:
+      - "{{ env_host.ctr_vol_dir_eric }}/nextcloud/config:/config:Z"
+      - "{{ env_host.ctr_vol_dir_eric }}/nextcloud/data:/data:Z"
+      - "{{ env_host.share_dir_eric }}:/shares:z"
+      # - "{{ env_host.data_dir_eric }}/media:/data:ro,z"
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.nextcloud.entrypoints=http"
+      - "traefik.http.routers.nextcloud.rule=Host(`nextcloud.{{ env_all.domain_name }}`)"
+      - "traefik.http.middlewares.nextcloud-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.routers.nextcloud.middlewares=nextcloud-https-redirect"
+      - "traefik.http.routers.nextcloud-secure.entrypoints=https"
+      - "traefik.http.routers.nextcloud-secure.rule=Host(`nextcloud.{{ env_all.domain_name }}`)"
+      - "traefik.http.routers.nextcloud-secure.tls=true"
+      - "traefik.http.routers.nextcloud-secure.service=nextcloud"
+      - "traefik.http.services.nextcloud.loadbalancer.server.port=80"
+      - "traefik.docker.network=proxy"
+    networks:
+      - proxy
+      - nextcloud
+    security_opt:
+      - no-new-privileges:true
+
+  nextcloud-db:
+    image: docker.io/postgres:17-alpine
+    container_name: nextcloud-db
+    environment:
+      - POSTGRES_DB=nextcloud
+      - POSTGRES_USER=nextcloud
+      - POSTGRES_PASSWORD={{ secrets_host.nextcloud_db_password }}
+      - TZ={{ env_all.time_zone }}
+    volumes:
+      - "{{ env_host.ctr_vol_dir_eric }}/nextcloud/postgres/data:/var/lib/postgresql/data:Z"
+    restart: unless-stopped
+    # healthcheck:
+    #   test: ["CMD-SHELL", "pg_isready -U nextcloud -d nextcloud"]
+    #   interval: 10s
+    #   timeout: 5s
+    #   retries: 5
+    networks:
+      - nextcloud
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  proxy:
+    external: true
+  nextcloud: {} 

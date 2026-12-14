@@ -1,0 +1,52 @@
+{# services:
+  onepassword-connect-api:
+    container_name: onepassword-connect-api
+    image: docker.io/1password/connect-api:latest
+    environment:
+      - PUID=568
+      - PGID=568
+      - TZ={{ env_all.time_zone }}
+    restart: unless-stopped
+    volumes:
+      - "{{ env_host.ctr_vol_dir_eric }}/1password/1password-credentials.json:/home/opuser/.op/1password-credentials.json:z"
+      - "data:/home/opuser/.op/data:z"
+    networks:
+      proxy:
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.op.entrypoints=http"
+      - "traefik.http.routers.op.rule=Host(`op.{{ env_all.domain_name }}`)"
+      - "traefik.http.middlewares.op-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.routers.op.middlewares=op-https-redirect"
+      - "traefik.http.routers.op-secure.entrypoints=https"
+      - "traefik.http.routers.op-secure.rule=Host(`op.{{ env_all.domain_name }}`)"
+      - "traefik.http.routers.op-secure.tls=true"
+      - "traefik.http.routers.op-secure.service=op"
+      - "traefik.http.services.op.loadbalancer.server.port=8080"
+      - "traefik.docker.network=proxy"
+
+  onepassword-connect-sync:
+    container_name: onepassword-connect-sync
+    image: docker.io/1password/connect-sync:latest
+    environment:
+      - PUID=568
+      - PGID=568
+      - TZ={{ env_all.time_zone }}
+    restart: unless-stopped
+    volumes:
+      - "{{ env_host.ctr_vol_dir_eric }}/1password/1password-credentials.json:/home/opuser/.op/1password-credentials.json:z"
+      - "data:/home/opuser/.op/data:z"
+    networks:
+      proxy:
+
+networks:
+  proxy:
+    external: true
+
+volumes:
+  data:
+    driver: local
+    driver_opts:
+      device: tmpfs
+      o: uid=999,gid=999
+      type: tmpfs #}

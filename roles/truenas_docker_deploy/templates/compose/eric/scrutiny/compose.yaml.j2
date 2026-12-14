@@ -1,0 +1,42 @@
+services:
+  scrutiny:
+    # image: "ghcr.io/analogj/scrutiny:latest-omnibus"
+    image: "ghcr.io/starosdev/scrutiny:latest-omnibus"
+    container_name: scrutiny
+    devices:
+      - "/dev/sda"
+      - "/dev/sdb"
+      - "/dev/sdc"
+      - "/dev/nvme0"
+      - "/dev/nvme1"
+    cap_add:
+      - SYS_RAWIO
+      - SYS_ADMIN
+    volumes:
+      - "{{ env_host.ctr_vol_dir_eric }}/scrutiny/config:/opt/scrutiny/config:Z"
+      - "{{ env_host.ctr_vol_dir_eric }}/scrutiny/influxdb:/opt/scrutiny/influxdb:Z"
+      - "/run/udev:/run/udev:ro"
+    restart: unless-stopped
+    ports:
+      - "{{ truenas_ingress }}:8880:8080"
+      # - "8086:8086"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.scrutiny.entrypoints=http"
+      - "traefik.http.routers.scrutiny.rule=Host(`scrutiny.{{ env_all.domain_name }}`)"
+      - "traefik.http.middlewares.scrutiny-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.routers.scrutiny.middlewares=scrutiny-https-redirect"
+      - "traefik.http.routers.scrutiny-secure.entrypoints=https"
+      - "traefik.http.routers.scrutiny-secure.rule=Host(`scrutiny.{{ env_all.domain_name }}`)"
+      - "traefik.http.routers.scrutiny-secure.tls=true"
+      - "traefik.http.routers.scrutiny-secure.service=scrutiny"
+      - "traefik.http.services.scrutiny.loadbalancer.server.port=8080"
+      - "traefik.docker.network=proxy"
+    networks:
+      proxy:
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  proxy:
+    external: true

@@ -1,0 +1,86 @@
+---
+- name: Load Vault envs and secrets
+  ansible.builtin.include_role:
+    name: vault_load
+
+- name: Remove existing directory to ensure clean state
+  ansible.builtin.file:
+    path: "{{ base_dir }}/"
+    state: absent
+
+- name: Ensure target directory exists
+  ansible.builtin.file:
+    path: "{{ base_dir }}/"
+    state: directory
+    owner: {{ truenas_user }}
+    group: {{ truenas_user }}
+    mode: "0755"
+
+- name: Create directory structure from templates
+  ansible.builtin.file:
+    path: "{{ base_dir }}/{{ item.path | dirname }}"
+    state: directory
+    owner: {{ truenas_user }}
+    group: {{ truenas_user }}
+    mode: "0755"
+  with_community.general.filetree: "{{ role_path }}/templates/compose/{{ inventory_hostname }}"
+  when: item.state == 'file'
+  loop_control:
+    label: "{{ item.path | dirname }}"
+
+- name: Copy and process templates
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "{{ base_dir }}/{{ item.path | regex_replace('\\.j2$', '') }}"
+    owner: {{ truenas_user }}
+    group: {{ truenas_user }}
+    mode: "0644"
+  with_community.general.filetree: "{{ role_path }}/templates/compose/{{ inventory_hostname }}"
+  when: item.state == 'file'
+  vars:
+    env_all: "{{ hostvars['localhost'].env_all }}"
+    secrets_all: "{{ hostvars['localhost'].secrets_all }}"
+    env_host: "{{ hostvars['localhost'].env_host }}"
+    secrets_host: "{{ hostvars['localhost'].secrets_host }}"
+
+# docker compose
+- name: Find all docker-compose.yml files recursively
+  ansible.builtin.find:
+    paths: "{{ base_dir }}"
+    patterns: "{{ compose_patterns }}"
+    recurse: true
+  register: truenas_docker_deploy_compose_files
+  become: true
+
+- name: Display found compose files (optional)
+  ansible.builtin.debug:
+    var: truenas_docker_deploy_compose_files.files | map(attribute='path') | list
+  become: true
+
+- name: Create Docker network 'proxy'
+  community.docker.docker_network:
+    name: proxy
+    state: present
+  when: "'proxy' in group_names"
+  become: true
+
+# JUST LEAVING IT HERE IF COMPOSE FILES ARE NOT PULLED MANUALLY FROM TRUENAS GUI
+# - name: Run docker compose pull and up for each file
+#   community.docker.docker_compose_v2:
+#     project_src: "{{ item.path | dirname }}"
+#     pull: always
+#     state: present
+#     remove_orphans: true
+#     # recreate: always
+#   loop: "{{ truenas_docker_deploy_compose_files.files }}"
+#   loop_control:
+#     label: "{{ item.path }}"
+#   become: true
+#   # ignore_errors: true
+#   failed_when: false
+
+# # Cleanup task
+# - name: Remove existing directory
+#   ansible.builtin.file:
+#     path: "{{ base_dir }}/"
+#     state: absent

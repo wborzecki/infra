@@ -1,0 +1,42 @@
+services:
+  traefik:
+    image: docker.io/traefik:latest
+    container_name: traefik
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      proxy:
+    ports:
+      - {{ truenas_ingress }}:80:80
+      - {{ truenas_ingress }}:443:443
+    environment:
+      - CF_API_EMAIL={{ secrets_host.traefik_cf_api_email }}
+      - CF_DNS_API_TOKEN={{ secrets_host.traefik_cf_dns_api_token_eric }}
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - {{ env_host.ctr_vol_dir_eric }}/traefik/traefik.yml:/traefik.yml:Z
+      - {{ env_host.ctr_vol_dir_eric }}/traefik/acme.json:/acme.json:Z
+      - {{ env_host.ctr_vol_dir_eric }}/traefik/config.yml:/config.yml:Z
+      - {{ env_host.ctr_vol_dir_eric }}/traefik/logs:/var/log/traefik:z
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.traefik.entrypoints=http"
+      - "traefik.http.routers.traefik.rule=Host(`traefik-eric.{{ env_all.domain_name }}`)"
+      - "traefik.http.middlewares.traefik-auth.basicauth.users={{ env_all.traefik_admin_password_hash }}"
+      - "traefik.http.middlewares.traefik-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.sslheader.headers.customrequestheaders.X-Forwarded-Proto=https"
+      - "traefik.http.routers.traefik.middlewares=traefik-https-redirect"
+      - "traefik.http.routers.traefik-secure.entrypoints=https"
+      - "traefik.http.routers.traefik-secure.rule=Host(`traefik-eric.{{ env_all.domain_name }}`)"
+      - "traefik.http.routers.traefik-secure.middlewares=traefik-auth"
+      - "traefik.http.routers.traefik-secure.tls=true"
+      - "traefik.http.routers.traefik-secure.tls.certresolver=cloudflare"
+      - "traefik.http.routers.traefik-secure.tls.domains[0].main={{ env_all.domain_name }}"
+      - "traefik.http.routers.traefik-secure.tls.domains[0].sans=*.{{ env_all.domain_name }}"
+      - "traefik.http.routers.traefik-secure.service=api@internal"
+
+networks:
+  proxy:
+    external: true

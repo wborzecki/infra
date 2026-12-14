@@ -1,0 +1,6 @@
+---
+- name: Load environment variables from Vault
+  ansible.builtin.include_tasks: vault-env.yml
+
+- name: Load secrets from Vault
+  ansible.builtin.include_tasks: vault-secrets.yml

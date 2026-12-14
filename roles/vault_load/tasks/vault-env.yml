@@ -1,0 +1,40 @@
+- name: Read all specific envs # noqa: var-naming[no-role-prefix]
+  community.hashi_vault.vault_read:
+    auth_method: approle
+    url: "{{ vault_addr }}"
+    # token: "{{ vault_token }}"
+    role_id: "{{ vault_role_id }}"
+    secret_id: "{{ vault_secret_id }}"
+    path: "infra/data/cloud/all/env"
+  register: env_all_full
+  no_log: true
+  failed_when: false
+  delegate_to: localhost
+  delegate_facts: true
+
+- name: Register clean env_all # noqa: var-naming[no-role-prefix]
+  ansible.builtin.set_fact:
+    env_all: "{{ env_all_full.data.data.data | default({}) }}"
+  no_log: true
+  delegate_to: localhost
+  delegate_facts: true
+
+- name: Read host specific envs # noqa: var-naming[no-role-prefix]
+  community.hashi_vault.vault_read:
+    auth_method: approle
+    url: "{{ vault_addr }}"
+    role_id: "{{ vault_role_id }}"
+    secret_id: "{{ vault_secret_id }}"
+    path: "infra/data/cloud/host/{{ inventory_hostname }}/env"
+  register: env_full
+  no_log: true
+  failed_when: false
+  delegate_to: localhost
+  delegate_facts: true
+
+- name: Register clean env # noqa: var-naming[no-role-prefix]
+  ansible.builtin.set_fact:
+    env_host: "{{ env_full.data.data.data | default({}) }}"
+  no_log: true
+  delegate_to: localhost
+  delegate_facts: true

@@ -1,0 +1,16 @@
+---
+- name: Deploy docker configuration templates on truenas
+  hosts: truenas
+  serial: 1
+
+  vars:
+    base_dir: "/home/truenas_admin/compose"
+    compose_patterns:
+      - "docker-compose.yml"
+      - "docker-compose.yaml"
+      - "compose.yml"
+      - "compose.yaml"
+    is_root_user: false
+
+  roles:
+    - role: truenas_docker_deploy
