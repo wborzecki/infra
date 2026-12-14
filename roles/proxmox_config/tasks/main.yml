@@ -1,0 +1,52 @@
+---
+- name: Ensure selected packages are installed
+  ansible.builtin.package:
+    name:
+      - btop
+      - amd64-microcode
+      # - ansible-collection-ansible-posix
+    state: present
+  become: true
+
+- name: Set PasswordAuthentication to no
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: "^#?PasswordAuthentication"
+    line: "PasswordAuthentication no"
+    backup: true
+
+- name: Restart SSH service
+  ansible.builtin.service:
+    name: sshd
+    state: restarted
+
+- name: Update initramfs for all kernels
+  ansible.builtin.command: update-initramfs -u -k all
+  changed_when: false
+
+- name: Reboot the system
+  ansible.builtin.reboot:
+    msg: "Reboot initiated by Ansible after initramfs update"
+    reboot_timeout: 600
+
+- name: Mount shares
+  ansible.builtin.include_tasks: mount-shares.yml
+
+# TODO: all tasks below (probably terraform will replace them)
+- name: Configure repo mirrors
+  ansible.builtin.include_tasks: proxmox-mirrors.yml
+
+- name: Configure MFA
+  ansible.builtin.include_tasks: mfa.yml
+
+- name: Configure pbs
+  ansible.builtin.include_tasks: pbs.yml
+
+- name: Configure terraform provider
+  ansible.builtin.include_tasks: terraform.yml
+
+- name: Configure network interfaces
+  ansible.builtin.include_tasks: network-interfaces.yml
+
+- name: Secondary nvme drive as ZFS pool
+  ansible.builtin.include_tasks: zfs-nvme.yml

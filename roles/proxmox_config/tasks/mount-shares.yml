@@ -1,0 +1,45 @@
+---
+- name: Ensure CIFS utilities installed
+  ansible.builtin.package:
+    name: cifs-utils
+    state: present
+
+- name: Ensure samba directory exists
+  ansible.builtin.file:
+    path: /etc/samba
+    state: directory
+    mode: "0755"
+
+- name: Create SMB credentials file
+  ansible.builtin.copy:
+    dest: /etc/samba/.smbcreds
+    content: |
+      username={{ randy_samba_username }}
+      password={{ randy_samba_password }}
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Ensure mount points exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - /mnt/nas/immich
+    - /mnt/nas/paperless
+
+# yamllint disable
+- name: Configure CIFS mounts
+  ansible.posix.mount:
+    path: "{{ item.path }}"
+    src: "{{ item.src }}"
+    fstype: cifs
+    opts: vers=3.1.1,credentials=/etc/samba/.smbcreds,uid=110000,gid=110000,noserverino,noperm,x-systemd.automount,defaults,context="system_u:object_r:container_file_t:s0"
+    dump: 0
+    passno: 0
+    state: mounted
+  loop:
+    - { path: "/mnt/nas/immich", src: "//192.168.70.111/immich" }
+    - { path: "/mnt/nas/paperless", src: "//192.168.70.111/paperless" }
+# yamllint enable

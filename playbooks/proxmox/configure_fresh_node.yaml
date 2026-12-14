@@ -1,0 +1,8 @@
+# TODO: RECOVER MFA
+---
+- name: Configure fresh proxmox installation
+  hosts: randy
+  gather_facts: true
+
+  roles:
+    - role: proxmox_config
