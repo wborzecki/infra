@@ -1,7 +1,7 @@
 ---
 ### guests
 - name: Prepare all proxmox guests
-  ansible.builtin.import_playbook: guest/guest_prepare.yaml
+  ansible.builtin.import_playbook: guest/prepare.yaml
 
 ### backup
 - name: Mount restic share to Proxmox
