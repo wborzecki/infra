@@ -54,6 +54,34 @@ services:
     security_opt:
       - no-new-privileges:true
 
+  collabora:
+    image: docker.io/collabora/code:latest
+    container_name: collabora
+    environment:
+      - TZ={{ env_all.time_zone }}
+      - aliasgroup1=https://nextcloud.{{ env_all.domain_name }}:443
+      - extra_params=--o:ssl.enable=false --o:ssl.termination=true
+      - username=admin
+      - password={{ secrets_host.collabora_admin_password }}
+      - dictionaries=en_US pl_PL
+    cap_add:
+      - MKNOD
+    restart: unless-stopped
+    networks:
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.collabora.entrypoints=http"
+      - "traefik.http.routers.collabora.rule=Host(`collabora.{{ env_all.domain_name }}`)"
+      - "traefik.http.middlewares.collabora-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.routers.collabora.middlewares=collabora-https-redirect"
+      - "traefik.http.routers.collabora-secure.entrypoints=https"
+      - "traefik.http.routers.collabora-secure.rule=Host(`collabora.{{ env_all.domain_name }}`)"
+      - "traefik.http.routers.collabora-secure.tls=true"
+      - "traefik.http.routers.collabora-secure.service=collabora"
+      - "traefik.http.services.collabora.loadbalancer.server.port=9980"
+      - "traefik.docker.network=proxy"
+
 networks:
   proxy:
     external: true
