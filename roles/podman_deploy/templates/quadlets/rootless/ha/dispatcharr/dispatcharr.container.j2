@@ -1,0 +1,32 @@
+[Unit]
+Description=Dispatcharr Container
+After=network-online.target
+
+[Container]
+ContainerName=dispatcharr
+AutoUpdate=registry
+Image=ghcr.io/dispatcharr/dispatcharr:latest
+Environment=DISPATCHARR_ENV=aio
+Environment=REDIS_HOST=localhost
+Environment=CELERY_BROKER_URL=redis://localhost:6379/0
+Environment=DISPATCHARR_LOG_LEVEL=info
+Label=traefik.enable=true 
+Label=traefik.http.routers.dispatcharr.entrypoints=http 
+Label=traefik.http.routers.dispatcharr.rule=Host(`dispatcharr.{{ env_all.domain_name }}`) 
+Label=traefik.http.middlewares.dispatcharr-https-redirect.redirectscheme.scheme=https 
+Label=traefik.http.routers.dispatcharr.middlewares=dispatcharr-https-redirect 
+Label=traefik.http.routers.dispatcharr-secure.entrypoints=https 
+Label=traefik.http.routers.dispatcharr-secure.rule=Host(`dispatcharr.{{ env_all.domain_name }}`) 
+Label=traefik.http.routers.dispatcharr-secure.tls=true 
+Label=traefik.http.routers.dispatcharr-secure.service=dispatcharr 
+Label=traefik.http.services.dispatcharr.loadbalancer.server.port=9191 
+Label=traefik.docker.network=proxy
+Network=proxy.network
+Pull=newer
+Volume={{ env_all.ctr_vol_dir }}/dispatcharr/data:/data:Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
