@@ -5,6 +5,7 @@ igpu ansible_host=<ip_address>
 unifi ansible_host=<ip_address>
 ha ansible_host=<ip_address>
 otbr ansible_host=<ip_address>
+iptv ansible_host=<ip_address>
 traefik ansible_host=<ip_address>
 home ansible_host=<ip_address>
 o11y ansible_host=<ip_address>
@@ -49,6 +50,7 @@ unifi
 traefik
 ha
 otbr
+iptv
 o11y
 cicd
 home
@@ -60,7 +62,8 @@ registry
 dmz
 
 [proxy]
-ha 
+ha
+iptv
 traefik
 home
 igpu

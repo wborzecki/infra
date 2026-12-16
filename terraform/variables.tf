@@ -57,12 +57,3 @@ variable "sshkeys" {
   type        = string
   sensitive   = true
 }
-
-variable "termux_sshkey_pub" {
-  description = "SSH termux pub key"
-  type        = string
-  sensitive   = true
-}
-
-
-
