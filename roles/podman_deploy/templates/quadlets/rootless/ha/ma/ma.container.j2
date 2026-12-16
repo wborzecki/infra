@@ -1,0 +1,33 @@
+[Unit]
+Description=Music Assistant Container
+After=network-online.target
+
+[Container]
+ContainerName=ma
+Environment=TZ={{ env_all.time_zone }}
+Environment=LOG_LEVEL=info
+AutoUpdate=registry
+Image=ghcr.io/music-assistant/server:latest
+# Label=traefik.enable=true 
+# Label=traefik.http.routers.ma.entrypoints=http 
+# Label=traefik.http.routers.ma.rule=Host(`ma.{{ env_all.domain_name }}`) 
+# Label=traefik.http.middlewares.ma-https-redirect.redirectscheme.scheme=https 
+# Label=traefik.http.routers.ma.middlewares=ma-https-redirect 
+# Label=traefik.http.routers.ma-secure.entrypoints=https 
+# Label=traefik.http.routers.ma-secure.rule=Host(`ma.{{ env_all.domain_name }}`) 
+# Label=traefik.http.routers.ma-secure.tls=true 
+# Label=traefik.http.routers.ma-secure.service=ma 
+# Label=traefik.http.services.ma.loadbalancer.server.port=8095 
+# Label=traefik.docker.network=proxy
+# Network=proxy.network
+Network=host
+# PublishPort=8095:8095
+Pull=newer
+# Volume=/etc/localtime:/etc/localtime:ro
+Volume={{ env_all.ctr_vol_dir }}/ma/data:/data:Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
