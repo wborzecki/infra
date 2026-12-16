@@ -25,6 +25,10 @@ locals {
       node = "randy"
       path = "${local.storage_base_path}/vol_sync/otbr"
     },
+    "vol-sync-iptv" = {
+      node = "randy"
+      path = "${local.storage_base_path}/vol_sync/iptv"
+    },
     "vol-sync-o11y" = {
       node = "randy"
       path = "${local.storage_base_path}/vol_sync/o11y"
@@ -78,6 +82,10 @@ locals {
     "vol-restore-otbr" = {
       node = "randy"
       path = "${local.storage_base_path}/vol_restore/otbr"
+    },
+    "vol-restore-iptv" = {
+      node = "randy"
+      path = "${local.storage_base_path}/vol_restore/iptv"
     },
     "vol-restore-o11y" = {
       node = "randy"

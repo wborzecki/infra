@@ -24,7 +24,7 @@ vms_core = {
     node            = "randy"
     mapping_sync    = "vol-sync-ha"
     mapping_restore = "vol-restore-ha"
-    cores           = 4
+    cores           = 2
     memory          = 4096
     disk_size       = 32
     template_id     = 9011
@@ -47,6 +47,16 @@ vms_core = {
     cores           = 1
     memory          = 1024
     disk_size       = 20
+    template_id     = 9011
+  }
+  iptv = {
+    vm_id           = 700
+    node            = "randy"
+    mapping_sync    = "vol-sync-iptv"
+    mapping_restore = "vol-restore-iptv"
+    cores           = 4
+    memory          = 4096
+    disk_size       = 32
     template_id     = 9011
   }
   o11y = {

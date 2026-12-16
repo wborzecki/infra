@@ -38,59 +38,68 @@ vms_network = {
     gateway6   = "fd00:dead:10::1"
     nameserver = "192.168.10.1"
     vlan_id    = 10
-  }
-  o11y = {
+  ha = {
     bridge     = "vmbrX"
     ip         = "192.168.10.16/24"
     gateway    = "192.168.10.1"
+    ip6        = "fd00:dead:10::13/64"
+    gateway6   = "fd00:dead:10::1"
     nameserver = "192.168.10.1"
     vlan_id    = 10
   }
-  cicd = {
+  }
+  o11y = {
     bridge     = "vmbrX"
     ip         = "192.168.10.17/24"
     gateway    = "192.168.10.1"
     nameserver = "192.168.10.1"
     vlan_id    = 10
   }
-  staging = {
+  cicd = {
     bridge     = "vmbrX"
     ip         = "192.168.10.18/24"
     gateway    = "192.168.10.1"
     nameserver = "192.168.10.1"
     vlan_id    = 10
   }
-  prod = {
+  staging = {
     bridge     = "vmbrX"
     ip         = "192.168.10.19/24"
     gateway    = "192.168.10.1"
     nameserver = "192.168.10.1"
     vlan_id    = 10
   }
-  gaming = {
+  prod = {
     bridge     = "vmbrX"
     ip         = "192.168.10.20/24"
     gateway    = "192.168.10.1"
     nameserver = "192.168.10.1"
     vlan_id    = 10
   }
-  kasm = {
+  gaming = {
     bridge     = "vmbrX"
     ip         = "192.168.10.21/24"
     gateway    = "192.168.10.1"
     nameserver = "192.168.10.1"
     vlan_id    = 10
   }
-  registry = {
+  kasm = {
     bridge     = "vmbrX"
     ip         = "192.168.10.22/24"
     gateway    = "192.168.10.1"
     nameserver = "192.168.10.1"
     vlan_id    = 10
   }
-  dmz = {
+  registry = {
     bridge     = "vmbrX"
     ip         = "192.168.10.23/24"
+    gateway    = "192.168.10.1"
+    nameserver = "192.168.10.1"
+    vlan_id    = 10
+  }
+  dmz = {
+    bridge     = "vmbrX"
+    ip         = "192.168.10.24/24"
     gateway    = "192.168.10.1"
     nameserver = "192.168.10.1"
     vlan_id    = 10
