@@ -1,33 +1,33 @@
-# [Unit]
-# Description=slskd Container
-# After=network-online.target
+[Unit]
+Description=slskd Container
+After=network-online.target
 
-# [Container]
-# ContainerName=slskd
-# Environment=SLSKD_REMOTE_CONFIGURATION=true
-# Environment=TZ={{ env_all.time_zone }}
-# AutoUpdate=registry
-# Image=docker.io/slskd/slskd:latest
-# Label=traefik.enable=true
-# Label=traefik.http.routers.slskd.entrypoints=http
-# Label=traefik.http.routers.slskd.rule=Host(`slskd.{{ env_all.domain_name }}`)
-# Label=traefik.http.middlewares.slskd-https-redirect.redirectscheme.scheme=https
-# Label=traefik.http.routers.slskd.middlewares=slskd-https-redirect
-# Label=traefik.http.routers.slskd-secure.entrypoints=https
-# Label=traefik.http.routers.slskd-secure.rule=Host(`slskd.{{ env_all.domain_name }}`)
-# Label=traefik.http.routers.slskd-secure.tls=true
-# Label=traefik.http.routers.slskd-secure.service=slskd
-# Label=traefik.http.services.slskd.loadbalancer.server.port=5031
-# Label=traefik.docker.network=proxy
-# Network=proxy.network
-# NoNewPrivileges=true
-# Pull=newer
-# UserNS=keep-id:uid=10000,gid=10000
-# Volume={{ env_all.ctr_vol_dir }}/slskd/app:/app:Z
-# Volume={{ env_all.data_mnt_dir }}/data/slskd:/music:z
+[Container]
+ContainerName=slskd
+Environment=SLSKD_REMOTE_CONFIGURATION=true
+Environment=TZ={{ env_all.time_zone }}
+AutoUpdate=registry
+Image=docker.io/slskd/slskd:latest
+Label=traefik.enable=true
+Label=traefik.http.routers.slskd.entrypoints=http
+Label=traefik.http.routers.slskd.rule=Host(`slskd.{{ env_all.domain_name }}`)
+Label=traefik.http.middlewares.slskd-https-redirect.redirectscheme.scheme=https
+Label=traefik.http.routers.slskd.middlewares=slskd-https-redirect
+Label=traefik.http.routers.slskd-secure.entrypoints=https
+Label=traefik.http.routers.slskd-secure.rule=Host(`slskd.{{ env_all.domain_name }}`)
+Label=traefik.http.routers.slskd-secure.tls=true
+Label=traefik.http.routers.slskd-secure.service=slskd
+Label=traefik.http.services.slskd.loadbalancer.server.port=5030
+Label=traefik.docker.network=proxy
+Network=proxy.network
+NoNewPrivileges=true
+Pull=newer
+UserNS=keep-id:uid=10000,gid=10000
+Volume={{ env_all.ctr_vol_dir }}/slskd/app:/app:Z
+Volume={{ env_all.data_mnt_dir }}/data/soulseek:/music:z
 
-# [Service]
-# Restart=always
+[Service]
+Restart=always
 
-# [Install]
-# WantedBy=default.target
+[Install]
+WantedBy=default.target
