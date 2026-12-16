@@ -1,5 +1,5 @@
-# mkdir -p /srv/vol_sync/{unifi,traefik,ha,home,otbr,o11y,cicd,staging,prod,gaming,kasm,registry,dmz}
-# mkdir -p /srv/vol_restore/{unifi,traefik,ha,home,otbr,o11y,cicd,staging,prod,gaming,kasm,registry,dmz}
+# mkdir -p /srv/vol_sync/{unifi,traefik,ha,home,otbr,iptv,o11y,cicd,staging,prod,gaming,kasm,registry,dmz}
+# mkdir -p /srv/vol_restore/{unifi,traefik,ha,home,otbr,iptv,o11y,cicd,staging,prod,gaming,kasm,registry,dmz}
 locals {
   storage_base_path = "/srv"
 
