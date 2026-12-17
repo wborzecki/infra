@@ -17,8 +17,8 @@ resource "proxmox_node_disk_zfs" "nvme" {
 resource "proxmox_storage_nfs" "restic_nvme" {
   id     = "restic-nvme"
   nodes  = [var.node_name]
-  server = var.proxmox_nas_ip
-  export = var.restic_nvme_export
+  server = var.nfs_shares.server
+  export = var.nfs_shares.restic_nvme_exp
 
   content = ["snippets"]
 
@@ -29,8 +29,8 @@ resource "proxmox_storage_nfs" "restic_nvme" {
 resource "proxmox_storage_nfs" "restic_tank" {
   id     = "restic-tank"
   nodes  = [var.node_name]
-  server = var.proxmox_nas_ip
-  export = var.restic_tank_export
+  server = var.nfs_shares.server
+  export = var.nfs_shares.restic_tank_exp
 
   content = ["snippets"]
 
@@ -41,10 +41,10 @@ resource "proxmox_storage_nfs" "restic_tank" {
 resource "proxmox_storage_cifs" "paperless" {
   id       = "paperless"
   nodes    = [var.node_name]
-  server   = var.proxmox_nas_ip
+  server   = var.cifs_shares.server
   share    = "paperless"
-  username = var.cifs_username
-  password = var.cifs_password
+  username = var.cifs_shares.username
+  password = var.cifs_shares.password
 
   content = ["snippets"]
 
@@ -57,16 +57,16 @@ resource "proxmox_storage_cifs" "paperless" {
 resource "proxmox_storage_pbs" "pbs" {
   id        = "pbs"
   nodes     = [var.node_name]
-  server    = var.pbs_ip
+  server    = var.pbs.ip
   datastore = "pbs"
 
-  username    = var.pbs_username
-  password    = var.pbs_password
-  fingerprint = var.pbs_fingerprint
+  username    = var.pbs.username
+  password    = var.pbs.password
+  fingerprint = var.pbs.fingerprint
 
   content = ["backup"]
 
-  encryption_key = var.pbs_encryption_key
+  encryption_key = var.pbs.encryption_key
 }
 
 # all four backup jobs

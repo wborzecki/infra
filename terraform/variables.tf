@@ -4,13 +4,12 @@ variable "node_name" {
   default = "pve"
 }
 
-variable "proxmox_ip" {
-  type      = string
-  sensitive = true
-}
-
-variable "proxmox_gateway" {
-  type      = string
+variable "proxmox_network" {
+  description = "Proxmox host network settings"
+  type = object({
+    ip      = string
+    gateway = string
+  })
   sensitive = true
 }
 
@@ -19,52 +18,35 @@ variable "nvme_disk_id" {
   sensitive = true
 }
 
-variable "proxmox_nas_ip" {
-  type      = string
+variable "nfs_shares" {
+  description = "NFS storage server and export paths"
+  type = object({
+    server          = string
+    restic_nvme_exp = string
+    restic_tank_exp = string
+  })
   sensitive = true
 }
 
-variable "restic_nvme_export" {
-  type      = string
+variable "cifs_shares" {
+  description = "CIFS/SMB storage credentials"
+  type = object({
+    server   = string
+    username = string
+    password = string
+  })
   sensitive = true
 }
 
-variable "restic_tank_export" {
-  type      = string
-  sensitive = true
-}
-
-variable "cifs_username" {
-  type      = string
-  sensitive = true
-}
-
-variable "cifs_password" {
-  type      = string
-  sensitive = true
-}
-
-variable "pbs_ip" {
-  type      = string
-  sensitive = true
-}
-
-variable "pbs_username" {
-  type      = string
-  sensitive = true
-}
-
-variable "pbs_password" {
-  type      = string
-  sensitive = true
-}
-
-variable "pbs_fingerprint" {
-  type      = string
-}
-
-variable "pbs_encryption_key" {
-  type      = string
+variable "pbs" {
+  description = "Proxmox Backup Server connection and encryption settings"
+  type = object({
+    ip             = string
+    username       = string
+    password       = string
+    fingerprint    = string
+    encryption_key = string
+  })
   sensitive = true
 }
 

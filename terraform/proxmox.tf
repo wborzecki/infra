@@ -23,8 +23,8 @@ resource "proxmox_network_linux_bridge" "vmbr0" {
   node_name = var.node_name
   name      = "vmbr0"
 
-  address = var.proxmox_ip
-  gateway = var.proxmox_gateway
+  address = var.proxmox_network.ip
+  gateway = var.proxmox_network.gateway
 
   ports      = ["nic0"]
   vlan_aware = true
