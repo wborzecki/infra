@@ -1,3 +1,8 @@
+variable "node_name" {
+  type    = string
+  default = "pve"
+}
+
 variable "ciuser" {
   description = "Cloud Init user"
   type        = string
