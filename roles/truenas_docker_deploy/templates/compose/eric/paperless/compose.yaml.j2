@@ -1,0 +1,98 @@
+services:
+  paperless:
+    image: ghcr.io/paperless-ngx/paperless-ngx:latest
+    container_name: paperless
+    # user: "568:568"
+    depends_on:
+      - paperless-postgres
+      - paperless-redis
+      - paperless-gotenberg
+      - paperless-tika
+    environment:
+      TZ: {{ env_all.time_zone }}
+      PAPERLESS_REDIS: redis://paperless-redis:6379
+      PAPERLESS_DBHOST: paperless-postgres
+      PAPERLESS_DBNAME: paperless
+      PAPERLESS_DBUSER: paperless
+      PAPERLESS_TIKA_ENABLED: 1
+      PAPERLESS_TIKA_GOTENBERG_ENDPOINT: http://paperless-gotenberg:3000
+      PAPERLESS_TIKA_ENDPOINT: http://paperless-tika:9998
+      PAPERLESS_CSRF_TRUSTED_ORIGINS: https://paperless.{{ env_all.domain_name }}
+      PAPERLESS_CONSUMER_RECURSIVE: "true"
+      PAPERLESS_CONSUMER_DELETE_DUPLICATES: "true"
+      PAPERLESS_FILENAME_FORMAT: "{{ '{{' }} original_name {{ '}}' }}"
+      PAPERLESS_SECRET_KEY: {{ secrets_host.paperless_secret_key }}
+      PAPERLESS_DBPASS: {{ secrets_host.paperless_postgres_password }}
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.paperless.entrypoints=http"
+      - "traefik.http.routers.paperless.rule=Host(`paperless.{{ env_all.domain_name }}`)"
+      - "traefik.http.middlewares.paperless-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.routers.paperless.middlewares=paperless-https-redirect"
+      - "traefik.http.routers.paperless-secure.entrypoints=https"
+      - "traefik.http.routers.paperless-secure.rule=Host(`paperless.{{ env_all.domain_name }}`)"
+      - "traefik.http.routers.paperless-secure.tls=true"
+      - "traefik.http.routers.paperless-secure.service=paperless"
+      - "traefik.http.services.paperless.loadbalancer.server.port=8000"
+      - "traefik.docker.network=proxy"
+    volumes:
+      - {{ env_host.paperless_dir_eric }}/data:/usr/src/paperless/data:Z
+      - {{ env_host.paperless_dir_eric }}/media:/usr/src/paperless/media:Z
+      - {{ env_host.paperless_dir_eric }}/export:/usr/src/paperless/export:Z
+      - {{ env_host.paperless_dir_eric }}/consume:/usr/src/paperless/consume:Z
+    networks:
+      - paperless
+      - proxy
+
+  paperless-postgres:
+    image: docker.io/postgres:18
+    container_name: paperless-postgres
+    restart: unless-stopped
+    environment:
+      TZ: {{ env_all.time_zone }}
+      POSTGRES_DB: paperless
+      POSTGRES_USER: paperless
+      POSTGRES_PASSWORD: {{ secrets_host.paperless_postgres_password }}
+    volumes:
+      - {{ env_host.ctr_vol_dir_eric }}/paperless/postgres/data:/var/lib/postgresql:Z
+    networks:
+      - paperless
+
+  paperless-redis:
+    image: docker.io/library/redis:8
+    container_name: paperless-redis
+    restart: unless-stopped
+    environment:
+      TZ: {{ env_all.time_zone }}
+    volumes:
+      - {{ env_host.ctr_vol_dir_eric }}/paperless/redis/data:/data:Z
+    networks:
+      - paperless
+
+  paperless-tika:
+    image: docker.io/apache/tika:latest
+    container_name: paperless-tika
+    restart: unless-stopped
+    environment:
+      TZ: {{ env_all.time_zone }}
+    networks:
+      - paperless
+
+  paperless-gotenberg:
+    image: docker.io/gotenberg/gotenberg:8.25
+    container_name: paperless-gotenberg
+    restart: unless-stopped
+    command:
+      - gotenberg
+      - --chromium-disable-javascript=true
+      - --chromium-allow-list=file:///tmp/.*
+    environment:
+      TZ: {{ env_all.time_zone }}
+    networks:
+      - paperless
+
+networks:
+  paperless: {}
+  proxy:
+    external: true
