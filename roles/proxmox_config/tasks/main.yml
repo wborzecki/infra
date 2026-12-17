@@ -31,22 +31,3 @@
 
 - name: Configure terraform provider
   ansible.builtin.include_tasks: terraform.yml
-
-- name: Mount shares
-  ansible.builtin.include_tasks: mount_shares.yml
-
-# TODO: all tasks below (probably terraform will replace them)
-- name: Configure repo mirrors
-  ansible.builtin.include_tasks: proxmox_mirrors.yml
-
-- name: Configure MFA
-  ansible.builtin.include_tasks: mfa.yml
-
-- name: Configure pbs
-  ansible.builtin.include_tasks: pbs.yml
-
-- name: Configure network interfaces
-  ansible.builtin.include_tasks: network_interfaces.yml
-
-- name: Secondary nvme drive as ZFS pool
-  ansible.builtin.include_tasks: zfs_nvme.yml

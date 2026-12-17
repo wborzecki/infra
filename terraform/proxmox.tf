@@ -20,11 +20,11 @@ resource "proxmox_apt_repository" "ceph_enterprise" {
 
 # network interfaces
 resource "proxmox_network_linux_bridge" "vmbr0" {
-  node_name = "pve"
+  node_name = var.node_name
   name      = "vmbr0"
 
-  address = "address"
-  gateway = "gateway"
+  address = var.proxmox_ip
+  gateway = var.proxmox_gateway
 
   ports      = ["nic0"]
   vlan_aware = true
@@ -34,7 +34,7 @@ resource "proxmox_network_linux_bridge" "vmbr0" {
 }
 
 resource "proxmox_network_linux_bridge" "vmbr1" {
-  node_name = "pve"
+  node_name = var.node_name
   name      = "vmbr1"
 
   ports      = ["nic1"]

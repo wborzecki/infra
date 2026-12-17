@@ -1,8 +1,8 @@
 # secondary nvme zfs pool
 resource "proxmox_node_disk_zfs" "nvme" {
-  node_name = "pve"
+  node_name = var.node_name
   name      = "nvme"
-  devices   = ["/dev/disk/by-id/nvme-YOUR_SECOND_NVME_ID"]
+  devices   = [var.nvme_disk_id]
   raidlevel = "single"
 
   ashift      = 12
@@ -14,102 +14,108 @@ resource "proxmox_node_disk_zfs" "nvme" {
 }
 
 # nfs restic nvme mount
-resource "proxmox_storage_nfs" "example" {
-  id     = "example-nfs"
-  nodes  = ["pve"]
-  server = "10.0.0.10"
-  export = "/exports/proxmox"
+resource "proxmox_storage_nfs" "restic_nvme" {
+  id     = "restic-nvme"
+  nodes  = [var.node_name]
+  server = var.proxmox_nas_ip
+  export = var.restic_nvme_export
 
   content = ["snippets"]
 
-  options                  = "vers=4.2"
-  preallocation            = "metadata"
-  snapshot_as_volume_chain = true
-
+  options = "vers=3"
 }
 
 # nfs restic tank mount
-resource "proxmox_storage_nfs" "example" {
-  id     = "example-nfs"
-  nodes  = ["pve"]
-  server = "10.0.0.10"
-  export = "/exports/proxmox"
+resource "proxmox_storage_nfs" "restic_tank" {
+  id     = "restic-tank"
+  nodes  = [var.node_name]
+  server = var.proxmox_nas_ip
+  export = var.restic_tank_export
 
   content = ["snippets"]
 
-  options                  = "vers=4.2"
-  preallocation            = "metadata"
-  snapshot_as_volume_chain = true
-
+  options = "vers=3"
 }
 
 # smb/cifs paperless mount - migrate paperless to truenas?
-resource "proxmox_storage_cifs" "example" {
-  id       = "restic-cifs"
-  nodes    = ["pve"]
-  server   = "10.0.0.20"
-  share    = "proxmox"
-  username = username
-  password = password
-  #   username = var.cifs_username
-  #   password = var.cifs_password
+resource "proxmox_storage_cifs" "paperless" {
+  id       = "paperless"
+  nodes    = [var.node_name]
+  server   = var.proxmox_nas_ip
+  share    = "paperless"
+  username = var.cifs_username
+  password = var.cifs_password
 
   content = ["snippets"]
 
   # subdirectory = "restic"
 
-  # options = "vers=3.1.1"
+  options = "vers=3.1.1"
 }
 
 # proxmox backup server config
-resource "proxmox_storage_pbs" "example" {
-  id        = "example-pbs"
-  nodes     = ["pve"]
-  server    = "pbs.example.local"
-  datastore = "backup"
+resource "proxmox_storage_pbs" "pbs" {
+  id        = "pbs"
+  nodes     = [var.node_name]
+  server    = var.pbs_ip
+  datastore = "pbs"
 
-  username    = "pbs-user"
-  password    = "pbs-password"
-  fingerprint = "AA:BB:CC:DD:EE:FF"
+  username    = var.pbs_username
+  password    = var.pbs_password
+  fingerprint = var.pbs_fingerprint
 
   content = ["backup"]
 
-  encryption_key = "encryption-key"
+  encryption_key = var.pbs_encryption_key
 }
 
 # all four backup jobs
-resource "proxmox_backup_job" "daily_backup" {
-  id       = "daily-backup"
-  schedule = "*-*-* 02:00"
-  storage  = "local"
-  all      = true
-  mode     = "snapshot"
-  compress = "zstd"
+resource "proxmox_backup_job" "local_vms" {
+  id                = "local-vms"
+  node              = var.node_name
+  schedule          = "*-*-* 04:00:00"
+  storage           = "local"
+  vmid              = ["100", "200", "300", "400", "1100", "1300", "1400", "1500", "1600", "2400", "2500", "700", "1700", "600", "9999"]
+  enabled           = true
+  mode              = "snapshot"
+  compress          = "zstd"
+  notes_template    = "{{guestname}}"
+  notification_mode = "notification-system"
 }
 
-resource "proxmox_backup_job" "daily_backup" {
-  id       = "daily-backup"
-  schedule = "*-*-* 02:00"
-  storage  = "local"
-  all      = true
-  mode     = "snapshot"
-  compress = "zstd"
+resource "proxmox_backup_job" "pbs_vms" {
+  id                = "pbs-vms"
+  node              = var.node_name
+  schedule          = "*-*-* 04:30:00"
+  storage           = "pbs"
+  vmid              = ["100", "200", "300", "400", "700", "1100", "1300", "1400", "1500", "1600", "2400", "2500", "1700", "600", "9999"]
+  enabled           = true
+  mode              = "snapshot"
+  notes_template    = "{{guestname}}"
+  notification_mode = "notification-system"
 }
 
-resource "proxmox_backup_job" "daily_backup" {
-  id       = "daily-backup"
-  schedule = "*-*-* 02:00"
-  storage  = "local"
-  all      = true
-  mode     = "snapshot"
-  compress = "zstd"
+resource "proxmox_backup_job" "local_lxcs" {
+  id                = "local-lxcs"
+  node              = var.node_name
+  schedule          = "*-*-* 04:15:00"
+  storage           = "local"
+  vmid              = ["500"]
+  enabled           = false
+  mode              = "suspend"
+  compress          = "zstd"
+  notes_template    = "{{guestname}}"
+  notification_mode = "notification-system"
 }
 
-resource "proxmox_backup_job" "daily_backup" {
-  id       = "daily-backup"
-  schedule = "*-*-* 02:00"
-  storage  = "local"
-  all      = true
-  mode     = "snapshot"
-  compress = "zstd"
+resource "proxmox_backup_job" "pbs_lxcs" {
+  id                = "pbs-lxcs"
+  node              = var.node_name
+  schedule          = "*-*-* 04:45:00"
+  storage           = "pbs"
+  vmid              = ["500"]
+  enabled           = false
+  mode              = "suspend"
+  notes_template    = "{{guestname}}"
+  notification_mode = "notification-system"
 }
