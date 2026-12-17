@@ -1,39 +1,3 @@
-variable "pm_api_url" {
-  description = "Proxmox API url"
-  type        = string
-  sensitive   = true
-}
-
-variable "pm_api_token_secret" {
-  description = "Proxmox API token secret"
-  type        = string
-  sensitive   = true
-}
-
-variable "pm_api_token_id" {
-  description = "Proxmox API token id"
-  type        = string
-  sensitive   = true
-}
-
-variable "target_node" {
-  description = "Target node"
-  type        = string
-  sensitive   = true
-}
-
-variable "ipconfig0" {
-  description = "Cloud Init ipconfig0"
-  type        = string
-  sensitive   = true
-}
-
-# variable "nameserver" {
-#   description = "Cloud Init nameserver"
-#   type        = string
-#   sensitive   = true
-# }
-
 variable "ciuser" {
   description = "Cloud Init user"
   type        = string

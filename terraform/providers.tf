@@ -31,3 +31,24 @@ provider "bpg" {
   api_token = "${var.pm_api_token_id}=${var.pm_api_token_secret}"
   insecure  = true
 }
+
+###
+### --- vars ---
+###
+variable "pm_api_url" {
+  description = "Proxmox API url"
+  type        = string
+  sensitive   = true
+}
+
+variable "pm_api_token_secret" {
+  description = "Proxmox API token secret"
+  type        = string
+  sensitive   = true
+}
+
+variable "pm_api_token_id" {
+  description = "Proxmox API token id"
+  type        = string
+  sensitive   = true
+}

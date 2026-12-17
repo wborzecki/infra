@@ -1,24 +1,3 @@
-# variable "vms" {
-#   description = "VMs to create, keyed by name"
-#   type = map(object({
-#     vm_id        = number
-#     node         = string
-#     bridge       = string
-#     ip           = string # CIDR, e.g. "10.0.10.21/24"
-#     gateway      = string
-#     nameserver   = string
-#     vlan_id      = number
-#     mac          = optional(string) # omit to let Proxmox generate one
-#     datastore_id = optional(string, "nvme")
-#     mapping      = optional(string)
-#     cores        = optional(number, 2)
-#     memory       = optional(number, 2048)
-#     disk_size    = optional(number, 10)
-#     template_id  = optional(number, 9011)
-#   }))
-#   sensitive = true
-# }
-
 variable "vms_core" {
   description = "Hardware and non-sensitive VM specifications (tracked in Git)"
   type = map(object({
@@ -139,4 +118,19 @@ resource "proxmox_virtual_environment_vm" "vm" {
   virtiofs {
     mapping = each.value.mapping_restore
   }
+}
+
+###
+### --- vars ---
+###
+variable "target_node" {
+  description = "Target node"
+  type        = string
+  sensitive   = true
+}
+
+variable "ipconfig0" {
+  description = "Cloud Init ipconfig0"
+  type        = string
+  sensitive   = true
 }
