@@ -29,6 +29,9 @@
     msg: "Reboot initiated by Ansible after initramfs update"
     reboot_timeout: 600
 
+- name: Configure terraform provider
+  ansible.builtin.include_tasks: terraform.yml
+
 - name: Mount shares
   ansible.builtin.include_tasks: mount_shares.yml
 
@@ -41,9 +44,6 @@
 
 - name: Configure pbs
   ansible.builtin.include_tasks: pbs.yml
-
-- name: Configure terraform provider
-  ansible.builtin.include_tasks: terraform.yml
 
 - name: Configure network interfaces
   ansible.builtin.include_tasks: network_interfaces.yml

@@ -1,0 +1,44 @@
+---
+- name: Ensure pve-cluster service is running
+  ansible.builtin.systemd:
+    name: pve-cluster
+    state: started
+    enabled: true
+
+- name: Ensure /etc/pve/priv directory exists with expected permissions
+  ansible.builtin.file:
+    path: /etc/pve/priv
+    state: directory
+    owner: root
+    group: www-data
+    mode: "0700"
+
+- name: Template Proxmox user, role, token metadata, and ACL configuration
+  ansible.builtin.template:
+    src: /etc/pve/user.cfg.j2
+    dest: /etc/pve/user.cfg
+    owner: root
+    group: www-data
+    mode: "0640"
+    backup: true
+
+- name: Template Proxmox API token secrets
+  ansible.builtin.template:
+    src: /etc/pve/priv/token.cfg
+    dest: /etc/pve/priv/token.cfg
+    owner: root
+    group: www-data
+    mode: "0600"
+    backup: true
+  no_log: true
+
+- name: Template Proxmox shadow password file for PVE realm users
+  ansible.builtin.template:
+    src: /etc/pve/priv/shadow.cfg.j2
+    dest: /etc/pve/priv/shadow.cfg
+    owner: root
+    group: www-data
+    mode: "0600"
+    backup: true
+  no_log: true
+  when: proxmox_terraform_shadow | default('') | length > 0
