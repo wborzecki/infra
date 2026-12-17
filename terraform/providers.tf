@@ -1,6 +1,6 @@
 terraform {
   required_providers {
-    proxmox = {
+    telmate = {
       source  = "Telmate/proxmox"
       version = "3.0.2-rc10"
     }
@@ -11,7 +11,7 @@ terraform {
   }
 }
 
-provider "proxmox" {
+provider "telmate" {
   pm_tls_insecure     = true
   pm_api_url          = var.pm_api_url
   pm_api_token_id     = var.pm_api_token_id

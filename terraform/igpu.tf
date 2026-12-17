@@ -1,4 +1,6 @@
 resource "proxmox_lxc_guest" "igpu" {
+  provider = telmate
+
   guest_id    = 500
   name        = "igpu"
   target_node = var.igpu_node
