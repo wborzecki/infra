@@ -1,36 +1,21 @@
 ---
+main_username: your_mainly_used_username
+
 vault_role_id: 'role_id'
 vault_secret_id: 'secret_id'
-
-terraform_prov_password: prov_password
 
 proxmox_root_email: root_email
 proxmox_terraform_user: terraform-prov
 proxmox_terraform_token_name: terraform-token
 proxmox_terraform_shadow: 'terraform-prov:<terraform_shadow>:'
 proxmox_terraform_token: terraform-prov@pve!terraform-token <terraform_token>
-proxmox_pbs_ip: pbs_ip
-proxmox_pbs_fingerprint: 'pbs_fingerprint'
-proxmox_pbs_encryption_key: 'pbs_encryption_key'
-proxmox_pbs_username: pbs_username
-proxmox_pbs_enc: '{pbs_enc}'
-proxmox_pbs_pw: 'pbs_pw'
-proxmox_network_address: ip_address/24
-proxmox_network_gateway: gateway_ip
-
-randy_samba_username: samba_username
-randy_samba_password: |
-  samba_password
 
 home_samba_username: samba_username
 home_samba_password: samba_password
 
 restic_password: password
 
-main_username: your_mainly_used_username
-
 truenas_user: user
 truenas_ingress: ip_addr
-truenas_proxmox_ip: ip_addr
 truenas_shares_ip: ip_addr
 truenas_scrutiny_url: ip:port
