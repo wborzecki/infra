@@ -28,15 +28,16 @@ variable "nfs_shares" {
   sensitive = true
 }
 
-variable "cifs_shares" {
-  description = "CIFS/SMB storage credentials"
-  type = object({
-    server   = string
-    username = string
-    password = string
-  })
-  sensitive = true
-}
+# # not needed atm
+# variable "cifs_shares" {
+#   description = "CIFS/SMB storage credentials"
+#   type = object({
+#     server   = string
+#     username = string
+#     password = string
+#   })
+#   sensitive = true
+# }
 
 variable "pbs" {
   description = "Proxmox Backup Server connection and encryption settings"

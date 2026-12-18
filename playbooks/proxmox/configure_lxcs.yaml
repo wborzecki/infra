@@ -15,8 +15,8 @@
       - /srv/vol_sync/igpu
       - /mnt/containers/igpu/comfyui
       - /mnt/containers/igpu/comfyui/models
-      - /mnt/containers/igpu/immich
-      - /mnt/containers/igpu/immich/model-cache
+      # - /mnt/containers/igpu/immich
+      # - /mnt/containers/igpu/immich/model-cache
       - /mnt/containers/igpu/ollama
       - /mnt/containers/igpu/ollama/models
 
@@ -46,20 +46,21 @@
         recurse: true
       loop: "{{ directories_by_host_110000 }}"
 
-    - name: Copy LXC config files # noqa: risky-file-permissions
-      ansible.builtin.copy:
-        src: "files/{{ item }}.conf"
-        dest: "/etc/pve/lxc/{{ item }}.conf"
-        # owner: root
-        # group: root
-        # mode: "0644"
-      loop: "{{ lxc_ids }}"
+    # # TODO: temporary disable - bpg may handle lxc creation completely
+    # - name: Copy LXC config files # noqa: risky-file-permissions
+    #   ansible.builtin.copy:
+    #     src: "files/{{ item }}.conf"
+    #     dest: "/etc/pve/lxc/{{ item }}.conf"
+    #     # owner: root
+    #     # group: root
+    #     # mode: "0644"
+    #   loop: "{{ lxc_ids }}"
 
-    - name: Start containers
-      ansible.builtin.command: "pct start {{ item }}"
-      loop: "{{ lxc_ids }}"
-      register: start_results
-      changed_when: false
+    # - name: Start containers
+    #   ansible.builtin.command: "pct start {{ item }}"
+    #   loop: "{{ lxc_ids }}"
+    #   register: start_results
+    #   changed_when: false
 
     - name: Wait a bit for containers to boot
       ansible.builtin.pause:

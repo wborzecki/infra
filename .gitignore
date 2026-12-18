@@ -24,6 +24,7 @@ crash.*.log
 *.tfvars.json
 terraform/terraform.tfvars
 terraform/vms_network.auto.tfvars
+terraform/containers.auto.tfvars
 
 override.tf
 override.tf.json

@@ -35,7 +35,7 @@ locals {
 }
 
 resource "proxmox_virtual_environment_vm" "vm" {
-  provider = bpg
+  # provider = bpg
   # depends_on = [proxmox_hardware_mapping_dir.shares]
   # for_each = var.vms # for_each
   for_each = local.vms # for_each

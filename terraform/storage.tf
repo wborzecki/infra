@@ -37,21 +37,21 @@ resource "proxmox_storage_nfs" "restic_tank" {
   options = "vers=3"
 }
 
-# smb/cifs paperless mount - migrate paperless to truenas?
-resource "proxmox_storage_cifs" "paperless" {
-  id       = "paperless"
-  nodes    = [var.node_name]
-  server   = var.cifs_shares.server
-  share    = "paperless"
-  username = var.cifs_shares.username
-  password = var.cifs_shares.password
+# # smb/cifs paperless mount example if ever needed
+# resource "proxmox_storage_cifs" "paperless" {
+#   id       = "paperless"
+#   nodes    = [var.node_name]
+#   server   = var.cifs_shares.server
+#   share    = "paperless"
+#   username = var.cifs_shares.username
+#   password = var.cifs_shares.password
 
-  content = ["snippets"]
+#   content = ["snippets"]
 
-  # subdirectory = "restic"
+#   # subdirectory = "restic"
 
-  options = "vers=3.1.1"
-}
+#   options = "vers=3.1.1"
+# }
 
 # proxmox backup server config
 resource "proxmox_storage_pbs" "pbs" {
