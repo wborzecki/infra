@@ -1,0 +1,6 @@
+---
+- name: Get LXC template no. 1
+  hosts: randy
+  gather_facts: false
+  vars:
+    image_dir: /root/images

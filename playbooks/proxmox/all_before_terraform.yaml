@@ -1,8 +1,7 @@
 ---
-### proxmox
 - name: Configure new proxmox node
   ansible.builtin.import_playbook: configure_new_node.yaml
-- name: Prepare LXCs
-  ansible.builtin.import_playbook: configure_lxcs.yaml
+- name: Create LXC templates
+  ansible.builtin.import_playbook: create_lxc_templates.yaml
 - name: Create VM templates
   ansible.builtin.import_playbook: create_vm_templates.yaml

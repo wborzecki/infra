@@ -1,0 +1,3 @@
+---
+- name: Prepare LXCs
+  ansible.builtin.import_playbook: configure_lxcs.yaml
