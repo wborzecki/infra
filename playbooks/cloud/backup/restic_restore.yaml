@@ -97,6 +97,18 @@
         path: /srv/data
         state: absent
 
+- name: Chown hardware mappings
+  hosts: randy
+  become: true
+  roles:
+    - role: proxmox_hardware_mappings
+
+- name: Reboot proxmox randy node
+  hosts: randy
+  become: true
+  roles:
+    - role: reboot
+
 - name: Virtiofs vol_restore data to local containers persistent mounts
   hosts: cloud
   serial: 1

@@ -33,4 +33,5 @@
   ansible.builtin.include_tasks: terraform.yml
 
 - name: Create directories for virtiofs volume hardware mapping
-  ansible.builtin.include_tasks: hardware_mappings.yml
+  ansible.builtin.include_role:
+    name: proxmox_hardware_mappings
