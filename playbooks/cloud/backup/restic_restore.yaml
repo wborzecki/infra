@@ -44,7 +44,8 @@
         env:
           RESTIC_PASSWORD_FILE: "/run/secrets/restic_password"
         volumes:
-          - /mnt/backups_nvme/restic:/repo:z
+          # - /mnt/backups_nvme/restic:/repo:z
+          - /mnt/pve/restic-nvme/restic:/repo:z
           # - /srv/vol_restore:/restore:z
           - /srv:/restore:z
         command: restore latest --target /restore/ --repo /repo
