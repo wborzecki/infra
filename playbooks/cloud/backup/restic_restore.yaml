@@ -97,7 +97,7 @@
         state: absent
 
 - name: Virtiofs vol_restore data to local containers persistent mounts
-  hosts: vm
+  hosts: cloud
   serial: 1
   gather_facts: false
   become: true
