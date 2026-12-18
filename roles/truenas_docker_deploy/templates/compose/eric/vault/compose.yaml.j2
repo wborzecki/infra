@@ -1,12 +1,10 @@
 services:
   vault:
-    image: docker.io/hashicorp/vault:1.21
+    image: docker.io/hashicorp/vault:2.2.2
     container_name: vault
     restart: unless-stopped
     command:
       - "server"
-    cap_add:
-      - IPC_LOCK
     volumes:
       - "{{ env_host.ctr_vol_dir_eric }}/vault/config:/vault/config:Z" #:ro
       - "{{ env_host.ctr_vol_dir_eric }}/vault/data:/vault/data:Z"
