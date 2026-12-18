@@ -1,0 +1,59 @@
+- name: Define volume directory settings # noqa: var-naming[no-role-prefix]
+  ansible.builtin.set_fact:
+    vol_roots:
+      - /srv/vol_sync
+      - /srv/vol_restore
+    vol_vms:
+      - unifi
+      - traefik
+      - ha
+      - home
+      - otbr
+      - iptv
+      - o11y
+      - cicd
+      - staging
+      - prod
+      - gaming
+      - kasm
+      - registry
+      - dmz
+    vol_lxcs:
+      - igpu
+      # - placeholder
+    default_uid: 10000
+    default_gid: 10000
+    lxc_uid: 110000
+    lxc_gid: 110000
+    dir_mode: "0755"
+
+- name: Ensure root volume directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ default_uid }}"
+    group: "{{ default_gid }}"
+    mode: "{{ dir_mode }}"
+  loop: "{{ vol_roots }}"
+
+- name: Ensure per-VM directories exist
+  ansible.builtin.file:
+    path: "{{ item.0 }}/{{ item.1 }}"
+    state: directory
+    owner: "{{ default_uid }}"
+    group: "{{ default_gid }}"
+    mode: "{{ dir_mode }}"
+  loop: "{{ vol_roots | product(vol_vms) | list }}"
+  loop_control:
+    label: "{{ item.0 }}/{{ item.1 }}"
+
+- name: Ensure per-LXC directories exist (shifted uid/gid)
+  ansible.builtin.file:
+    path: "{{ item.0 }}/{{ item.1 }}"
+    state: directory
+    owner: "{{ lxc_uid }}"
+    group: "{{ lxc_gid }}"
+    mode: "{{ dir_mode }}"
+  loop: "{{ vol_roots | product(vol_lxcs) | list }}"
+  loop_control:
+    label: "{{ item.0 }}/{{ item.1 }}"
