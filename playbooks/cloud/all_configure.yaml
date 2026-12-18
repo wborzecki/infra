@@ -4,8 +4,6 @@
   ansible.builtin.import_playbook: guest/prepare.yaml
 
 ### backup
-- name: Mount restic share to Proxmox
-  ansible.builtin.import_playbook: backup/configure_proxmox_mounts.yaml
 - name: Mount virtiofs inside vms
   ansible.builtin.import_playbook: backup/configure_virtiofs.yaml
 - name: Restore restic backups

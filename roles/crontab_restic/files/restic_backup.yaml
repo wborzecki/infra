@@ -28,7 +28,8 @@
         env:
           RESTIC_PASSWORD_FILE: "/run/secrets/restic_password"
         volumes:
-          - /mnt/backups/restic:/repo:z
+          # - /mnt/backups/restic:/repo:z
+          - /mnt/pve/restic-tank/restic:/repo:z
           - /srv/vol_sync/:/data:z
         command: backup /data --repo /repo
         detach: false
