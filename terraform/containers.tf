@@ -42,7 +42,7 @@ resource "proxmox_virtual_environment_container" "igpu" {
     }
 
     dns {
-      servers = [var.igpu_nameserver]
+      servers = var.igpu_nameserver
     }
 
     ip_config {
