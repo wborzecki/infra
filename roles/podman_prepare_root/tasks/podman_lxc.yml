@@ -2,26 +2,25 @@
 - name: Configure containers storage and subuid/subgid mapping for LXC Podman hosts
   when: inventory_hostname in groups['lxc'] and inventory_hostname in groups['podman']
   block:
-    - name: Recursively change ownership of containers home dir
+    - name: (Recursively) change ownership of containers home dir
       ansible.builtin.file:
         path: /home/containers
         owner: containers
         group: containers
         # recurse: true
 
-    - name: Recursively change ownership of /home/containers/containers
+    - name: Check if /home/containers/mnt exists # noqa: var-naming[no-role-prefix]
+      ansible.builtin.stat:
+        path: /home/containers/mnt
+      register: mount_dir_stat
+
+    - name: (Recursively) change ownership of /home/containers/mnt
       ansible.builtin.file:
         path: /home/containers/mnt
         owner: containers
         group: containers
         # recurse: true
-
-    # - name: Recursively change ownership of /home/containers/containers
-    #   ansible.builtin.file:
-    #     path: /home/containers/containers
-    #     owner: containers
-    #     group: containers
-    #     recurse: true
+      when: mount_dir_stat.stat.exists
 
     - name: Ensure fuse-overlayfs is installed
       ansible.builtin.package:

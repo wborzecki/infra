@@ -1,0 +1,16 @@
+features: nesting=1,mknod=1,fuse=1,keyctl=1
+dev0: /dev/dri/renderD128,gid=993,uid=10000
+dev1: /dev/dri/card0,gid=44,uid=10000
+dev2: /dev/kfd,gid=993,uid=10000
+dev3: /dev/accel/accel0,gid=993,uid=10000
+mp0: /mnt/containers/igpu,mp=/mnt/mp/,backup=0
+mp1: /srv/vol_restore/igpu,mp=/mnt/vol_restore/,backup=0
+mp2: /srv/vol_sync/igpu,mp=/mnt/vol_sync/,backup=0
+lxc.cgroup2.devices.allow: c 226:* rwm
+lxc.cgroup2.devices.allow: c 235:* rwm
+lxc.cgroup2.devices.allow: c 234:* rwm
+lxc.cgroup2.devices.allow: c 261:* rwm
+lxc.mount.entry: /dev/dri /dev/dri none bind,optional,create=dir
+lxc.mount.entry: /dev/kfd /dev/kfd none bind,optional,create=file
+lxc.cgroup2.devices.allow: c 10:200 rwm
+lxc.mount.entry: /dev/net/tun dev/net/tun none bind,create=file

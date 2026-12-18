@@ -5,16 +5,18 @@ resource "proxmox_virtual_environment_container" "igpu" {
   vm_id     = 500
 
   start_on_boot = true
-  started       = true
+  started       = false
   unprivileged  = true
   template      = false
 
-  features {
-    nesting = true
-    mknod   = true
-    fuse    = true
-    keyctl  = true
-  }
+  # │ #1: error creating container: received an HTTP 403 response - Reason: Permission check failed (changing
+  # │ feature flags (except nesting) is only allowed for root@pam
+  # features {
+  #   nesting = true
+  #   mknod   = true
+  #   fuse    = true
+  #   keyctl  = true
+  # }
 
   operating_system {
     template_file_id = "local:vztmpl/rockylinux-10-default_20251001_amd64.tar.xz" # TODO: replace with auto new one
@@ -64,23 +66,26 @@ resource "proxmox_virtual_environment_container" "igpu" {
     datastore_id = "local-zfs"
     size         = 120
   }
-  mount_point {
-    volume    = "/mnt/containers/igpu"
-    path      = "/mnt/mp"
-    replicate = false
-  }
 
-  mount_point {
-    volume    = "/srv/vol_restore/igpu"
-    path      = "/mnt/vol_restore"
-    replicate = false
-  }
+  # │ #1: error creating container: received an HTTP 403 response - Reason: Permission check failed (mount
+  # │ point type bind is only allowed for root@pam)
+  # mount_point {
+  #   volume    = "/mnt/containers/igpu"
+  #   path      = "/mnt/mp"
+  #   replicate = false
+  # }
 
-  mount_point {
-    volume    = "/srv/vol_sync/igpu"
-    path      = "/mnt/vol_sync"
-    replicate = false
-  }
+  # mount_point {
+  #   volume    = "/srv/vol_restore/igpu"
+  #   path      = "/mnt/vol_restore"
+  #   replicate = false
+  # }
+
+  # mount_point {
+  #   volume    = "/srv/vol_sync/igpu"
+  #   path      = "/mnt/vol_sync"
+  #   replicate = false
+  # }
 
   #   # leaving it here for now
   #   mount_point {
@@ -90,29 +95,31 @@ resource "proxmox_virtual_environment_container" "igpu" {
   #   }
 
   # Device passthrough (dev0 .. dev3)
-  device_passthrough {
-    path = "/dev/dri/renderD128"
-    uid  = 10000
-    gid  = 993
-  }
+  # │ #1: error creating container: received an HTTP 403 response - Reason: Permission check failed
+  # │ (configuring device passthrough is only allowed for root@pam)
+  # device_passthrough {
+  #   path = "/dev/dri/renderD128"
+  #   uid  = 10000
+  #   gid  = 993
+  # }
 
-  device_passthrough {
-    path = "/dev/dri/card0"
-    uid  = 10000
-    gid  = 44
-  }
+  # device_passthrough {
+  #   path = "/dev/dri/card0"
+  #   uid  = 10000
+  #   gid  = 44
+  # }
 
-  device_passthrough {
-    path = "/dev/kfd"
-    uid  = 10000
-    gid  = 993
-  }
+  # device_passthrough {
+  #   path = "/dev/kfd"
+  #   uid  = 10000
+  #   gid  = 993
+  # }
 
-  device_passthrough {
-    path = "/dev/accel/accel0"
-    uid  = 10000
-    gid  = 993
-  }
+  # device_passthrough {
+  #   path = "/dev/accel/accel0"
+  #   uid  = 10000
+  #   gid  = 993
+  # }
 
   # no lxc. options from config
 
