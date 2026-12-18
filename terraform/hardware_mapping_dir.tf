@@ -126,8 +126,7 @@ locals {
 resource "proxmox_hardware_mapping_dir" "shares" {
   for_each = local.vm_shares
 
-  # provider = bpg
-  name     = each.key
+  name = each.key
 
   map = [
     {

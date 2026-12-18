@@ -35,7 +35,6 @@ locals {
 }
 
 resource "proxmox_virtual_environment_vm" "vm" {
-  # provider = bpg
   # depends_on = [proxmox_hardware_mapping_dir.shares]
   # for_each = var.vms # for_each
   for_each = local.vms # for_each
@@ -67,9 +66,9 @@ resource "proxmox_virtual_environment_vm" "vm" {
     interface    = "ide2"
 
     user_account {
-      username = var.ciuser
-      password = var.cipassword
-      keys     = [var.sshkeys]
+      username = var.defs.ciuser
+      password = var.defs.cipassword
+      keys     = [var.defs.sshkeys]
     }
 
     ip_config {
@@ -118,19 +117,4 @@ resource "proxmox_virtual_environment_vm" "vm" {
   virtiofs {
     mapping = each.value.mapping_restore
   }
-}
-
-###
-### --- vars ---
-###
-variable "target_node" {
-  description = "Target node"
-  type        = string
-  sensitive   = true
-}
-
-variable "ipconfig0" {
-  description = "Cloud Init ipconfig0"
-  type        = string
-  sensitive   = true
 }

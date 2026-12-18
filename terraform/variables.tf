@@ -1,7 +1,21 @@
+variable "pm" {
+  type = object({
+    api_url          = string
+    api_token_id     = string
+    api_token_secret = string
+  })
+  sensitive = true
+}
+
 # proxmox.tf / storage.tf vars
 variable "node_name" {
   type    = string
   default = "pve"
+}
+
+variable "nvme_disk_id" {
+  type      = string
+  sensitive = true
 }
 
 variable "proxmox_network" {
@@ -10,11 +24,6 @@ variable "proxmox_network" {
     ip      = string
     gateway = string
   })
-  sensitive = true
-}
-
-variable "nvme_disk_id" {
-  type      = string
   sensitive = true
 }
 
@@ -51,27 +60,15 @@ variable "pbs" {
   sensitive = true
 }
 
-# others
-variable "ciuser" {
-  description = "Cloud Init user"
-  type        = string
-  sensitive   = true
-}
-
-variable "cipassword" {
-  description = "Cloud Init user password"
-  type        = string
-  sensitive   = true
-}
-
-variable "lxcpassword" {
-  description = "Cloud Init user password"
-  type        = string
-  sensitive   = true
-}
-
-variable "sshkeys" {
-  description = "SSH public keys"
-  type        = string
-  sensitive   = true
+# defaults
+variable "defs" {
+  type = object({
+    target_node = string
+    ipconfig0   = string
+    ciuser      = string
+    cipassword  = string
+    lxcpassword = string
+    sshkeys     = string
+  })
+  sensitive = true
 }

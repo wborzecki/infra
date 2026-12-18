@@ -1,22 +1,11 @@
 resource "proxmox_virtual_environment_container" "igpu" {
-  # provider = bpg
-
-  node_name = var.igpu_node
+  node_name = var.igpu_lxc.node
   vm_id     = 500
 
   start_on_boot = true
   started       = false
   unprivileged  = true
   template      = false
-
-  # │ #1: error creating container: received an HTTP 403 response - Reason: Permission check failed (changing
-  # │ feature flags (except nesting) is only allowed for root@pam
-  # features {
-  #   nesting = true
-  #   mknod   = true
-  #   fuse    = true
-  #   keyctl  = true
-  # }
 
   operating_system {
     template_file_id = "local:vztmpl/rockylinux-10-default_20251001_amd64.tar.xz" # TODO: replace with auto new one
@@ -38,19 +27,19 @@ resource "proxmox_virtual_environment_container" "igpu" {
     hostname = "igpu"
 
     user_account {
-      password = var.lxcpassword
+      password = var.defs.lxcpassword
       # split multi-line authorized_keys
-      keys = [for k in split("\n", var.sshkeys) : trimspace(k) if trimspace(k) != ""]
+      keys = [for k in split("\n", var.defs.sshkeys) : trimspace(k) if trimspace(k) != ""]
     }
 
     dns {
-      servers = var.igpu_nameserver
+      servers = var.igpu_lxc.nameserver
     }
 
     ip_config {
       ipv4 {
-        address = var.igpu_ip
-        gateway = var.igpu_gw
+        address = var.igpu_lxc.ip
+        gateway = var.igpu_lxc.gw
       }
     }
   }
@@ -58,7 +47,7 @@ resource "proxmox_virtual_environment_container" "igpu" {
   network_interface {
     name     = "eth0"
     bridge   = "vmbr0"
-    vlan_id  = var.igpu_tag
+    vlan_id  = var.igpu_lxc.tag
     firewall = true
   }
 
@@ -66,6 +55,15 @@ resource "proxmox_virtual_environment_container" "igpu" {
     datastore_id = "local-zfs"
     size         = 120
   }
+
+  # │ #1: error creating container: received an HTTP 403 response - Reason: Permission check failed (changing
+  # │ feature flags (except nesting) is only allowed for root@pam
+  # features {
+  #   nesting = true
+  #   mknod   = true
+  #   fuse    = true
+  #   keyctl  = true
+  # }
 
   # │ #1: error creating container: received an HTTP 403 response - Reason: Permission check failed (mount
   # │ point type bind is only allowed for root@pam)
@@ -121,9 +119,6 @@ resource "proxmox_virtual_environment_container" "igpu" {
   #   gid  = 993
   # }
 
-  # no lxc. options from config
-
-  # understand why
   lifecycle {
     ignore_changes = [
       operating_system[0].template_file_id,
@@ -132,31 +127,13 @@ resource "proxmox_virtual_environment_container" "igpu" {
 
 }
 
-variable "igpu_node" {
-  description = "LXC node"
-  type        = string
-  sensitive   = true
-}
-
-variable "igpu_nameserver" {
-  description = "LXCs nameserver"
-  type        = list(string)
-  sensitive   = true
-}
-
-variable "igpu_gw" {
-  description = "LXC gw address"
-  type        = string
-  sensitive   = true
-}
-
-variable "igpu_ip" {
-  description = "LXC static ip"
-  type        = string
-  sensitive   = true
-}
-
-variable "igpu_tag" {
-  description = "Network tag"
-  type        = number
+variable "igpu_lxc" {
+  type = object({
+    node       = string
+    nameserver = list(string)
+    gw         = string
+    ip         = string
+    tag        = number
+  })
+  sensitive = true
 }
