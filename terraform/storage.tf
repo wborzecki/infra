@@ -81,6 +81,10 @@ resource "proxmox_backup_job" "local_vms" {
   compress          = "zstd"
   notes_template    = "{{guestname}}"
   notification_mode = "notification-system"
+
+  prune_backups = {
+    "keep-last" = "3"
+  }
 }
 
 resource "proxmox_backup_job" "pbs_vms" {
@@ -93,6 +97,11 @@ resource "proxmox_backup_job" "pbs_vms" {
   mode              = "snapshot"
   notes_template    = "{{guestname}}"
   notification_mode = "notification-system"
+
+  prune_backups = {
+    "keep-daily"  = "7"
+    "keep-weekly" = "4"
+  }
 }
 
 resource "proxmox_backup_job" "local_lxcs" {
@@ -106,6 +115,10 @@ resource "proxmox_backup_job" "local_lxcs" {
   compress          = "zstd"
   notes_template    = "{{guestname}}"
   notification_mode = "notification-system"
+
+  prune_backups = {
+    "keep-last" = "3"
+  }
 }
 
 resource "proxmox_backup_job" "pbs_lxcs" {
@@ -118,4 +131,9 @@ resource "proxmox_backup_job" "pbs_lxcs" {
   mode              = "suspend"
   notes_template    = "{{guestname}}"
   notification_mode = "notification-system"
+
+  prune_backups = {
+    "keep-daily"  = "7"
+    "keep-weekly" = "4"
+  }
 }
