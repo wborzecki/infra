@@ -1,6 +1,26 @@
 ---
-- name: Get LXC template no. 1
+- name: Download LXC templates on Proxmox
   hosts: randy
-  gather_facts: false
+  become: true
   vars:
-    image_dir: /root/images
+    template_storage: local
+    lxc_templates:
+      - debian-13-standard_13.6-1_arm64.tar.zst
+      - ubuntu-26.10-standard_26.10-1_amd64.tar.zst
+      - rockylinux-10-default_20251001_amd64.tar.xz
+
+  tasks:
+    - name: Refresh the template index
+      ansible.builtin.command: pveam update
+      changed_when: false
+
+    - name: List templates already on the storage
+      ansible.builtin.command: "pveam list {{ template_storage }}"
+      register: pveam_downloaded
+      changed_when: false
+
+    - name: Download missing templates
+      ansible.builtin.command: "pveam download {{ template_storage }} {{ item }}"
+      loop: "{{ lxc_templates }}"
+      when: item not in pveam_downloaded.stdout
+      changed_when: true
