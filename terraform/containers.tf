@@ -1,5 +1,29 @@
+# data "vault_kv_secret_v2" "igpu_lxc" {
+#   mount = "infra"
+#   name  = "proxmox/igpu_lxc"
+# }
+
+data "vault_kv_secret_v2" "igpu" {
+  mount = "infra"
+  name  = "proxmox/igpu"
+}
+
+# locals {
+#   igpu_lxc = {
+#     bridge     = data.vault_kv_secret_v2.igpu_lxc.data["bridge"]
+#     nameserver = jsondecode(data.vault_kv_secret_v2.igpu_lxc.data["nameserver"])
+#     gw         = data.vault_kv_secret_v2.igpu_lxc.data["gw"]
+#     ip         = data.vault_kv_secret_v2.igpu_lxc.data["ip"]
+#     tag        = tonumber(data.vault_kv_secret_v2.igpu_lxc.data["tag"])
+#   }
+# }
+
+locals {
+  igpu_lxc = jsondecode(data.vault_kv_secret_v2.igpu.data_json)
+}
+
 resource "proxmox_virtual_environment_container" "igpu" {
-  node_name = var.igpu_lxc.node
+  node_name = "randy"
   vm_id     = 500
 
   start_on_boot = true
@@ -33,21 +57,21 @@ resource "proxmox_virtual_environment_container" "igpu" {
     }
 
     dns {
-      servers = var.igpu_lxc.nameserver
+      servers = local.igpu_lxc.nameserver
     }
 
     ip_config {
       ipv4 {
-        address = var.igpu_lxc.ip
-        gateway = var.igpu_lxc.gw
+        address = local.igpu_lxc.ip
+        gateway = local.igpu_lxc.gw
       }
     }
   }
 
   network_interface {
     name     = "eth0"
-    bridge   = "vmbr0"
-    vlan_id  = var.igpu_lxc.tag
+    bridge   = local.igpu_lxc.bridge
+    vlan_id  = local.igpu_lxc.tag
     firewall = true
   }
 
@@ -127,13 +151,13 @@ resource "proxmox_virtual_environment_container" "igpu" {
 
 }
 
-variable "igpu_lxc" {
-  type = object({
-    node       = string
-    nameserver = list(string)
-    gw         = string
-    ip         = string
-    tag        = number
-  })
-  sensitive = true
-}
+# variable "igpu_lxc" {
+#   type = object({
+#     bridge     = string
+#     ip         = string
+#     gw         = string
+#     nameserver = list(string)
+#     tag        = number
+#   })
+#   sensitive = true
+# }

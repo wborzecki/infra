@@ -12,7 +12,8 @@ terraform {
 }
 
 provider "vault" {
-  address = var.vault.addr
+  address          = var.vault.addr
+  skip_child_token = true # TODO: fix this (tokens)
 
   auth_login {
     path = "auth/approle/login"
