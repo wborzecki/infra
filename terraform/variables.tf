@@ -1,3 +1,12 @@
+variable "vault" {
+  type = object({
+    addr      = string
+    role_id   = string
+    secret_id = string
+  })
+  sensitive = true
+}
+
 variable "pm" {
   type = object({
     api_url          = string
