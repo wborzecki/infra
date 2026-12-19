@@ -1,15 +1,51 @@
-data "vault_kv_secret_v2" "igpu" {
+variable "containers_core" {
+  description = "LXC containers vars (tracked in Git)"
+  type = map(object({
+    vm_id            = number
+    node             = string
+    template_file_id = optional(string, "local:vztmpl/rockylinux-10-default_20251001_amd64.tar.xz")
+    cores            = optional(number, 2)
+    memory           = optional(number, 2048)
+    disk_size        = optional(number, 10)
+    volume_sync      = optional(string)
+    volume_restore   = optional(string)
+    datastore_id     = optional(string, "local-zfs")
+  }))
+}
+
+data "vault_kv_secret_v2" "containers_network" {
   mount = "infra"
-  name  = "proxmox/igpu"
+  name  = "proxmox/containers_network"
 }
 
 locals {
-  igpu_lxc = jsondecode(data.vault_kv_secret_v2.igpu.data_json)
+  containers_network_decoded = {
+    for k, raw_json in data.vault_kv_secret_v2.containers_network.data : k => jsondecode(raw_json)
+  }
+
+  containers_network = {
+    for k, net in local.containers_network_decoded : k => {
+      bridge     = net.bridge
+      ip         = net.ip
+      gateway    = net.gateway
+      ip6        = try(net.ip6, null)
+      gateway6   = try(net.gateway6, null)
+      nameserver = net.nameserver
+      vlan_id    = tonumber(net.vlan_id)
+      mac        = try(net.mac, null)
+    }
+  }
+
+  containers = {
+    for k, core in var.containers_core : k => merge(core, local.containers_network[k])
+  }
 }
 
-resource "proxmox_virtual_environment_container" "igpu" {
-  node_name = "randy"
-  vm_id     = 500
+resource "proxmox_virtual_environment_container" "container" {
+  for_each = local.containers
+
+  vm_id     = each.value.vm_id
+  node_name = each.value.node
 
   start_on_boot = true
   started       = false
@@ -23,50 +59,56 @@ resource "proxmox_virtual_environment_container" "igpu" {
 
   cpu {
     architecture = "amd64"
-    cores        = 8
+    cores        = each.value.cores
     units        = 100
   }
 
   memory {
-    dedicated = 16384
+    dedicated = each.value.memory
     swap      = 8192
   }
 
   initialization {
-    hostname = "igpu"
+    hostname = each.key
 
     user_account {
       password = local.defs.lxcpassword
       # split multi-line authorized_keys
       keys = [for k in split("\n", local.defs.sshkeys) : trimspace(k) if trimspace(k) != ""]
+      # keys = [local.defs.sshkeys]
     }
 
     dns {
-      servers = local.igpu_lxc.nameserver
+      servers = each.value.nameserver
+      # servers = [each.value.nameserver]
     }
 
     ip_config {
       ipv4 {
-        address = local.igpu_lxc.ip
-        gateway = local.igpu_lxc.gw
+        address = each.value.ip
+        gateway = each.value.gateway
       }
+      # ipv6 {
+      #   address = each.value.ip6
+      #   gateway = each.value.gateway6
+      # }
     }
   }
 
   network_interface {
     name     = "eth0"
-    bridge   = local.igpu_lxc.bridge
-    vlan_id  = local.igpu_lxc.tag
+    bridge   = each.value.bridge
+    vlan_id  = each.value.vlan_id
     firewall = true
+    # mac_address = each.value.mac
   }
 
   disk {
-    datastore_id = "local-zfs"
-    size         = 120
+    datastore_id = each.value.datastore_id
+    size         = each.value.disk_size
   }
 
-  # │ #1: error creating container: received an HTTP 403 response - Reason: Permission check failed (changing
-  # │ feature flags (except nesting) is only allowed for root@pam
+  # # feature flags (except nesting) is only allowed for root@pam
   # features {
   #   nesting = true
   #   mknod   = true
@@ -74,8 +116,7 @@ resource "proxmox_virtual_environment_container" "igpu" {
   #   keyctl  = true
   # }
 
-  # │ #1: error creating container: received an HTTP 403 response - Reason: Permission check failed (mount
-  # │ point type bind is only allowed for root@pam)
+  # # (point type bind is only allowed for root@pam)
   # mount_point {
   #   volume    = "/mnt/containers/igpu"
   #   path      = "/mnt/mp"
@@ -83,13 +124,13 @@ resource "proxmox_virtual_environment_container" "igpu" {
   # }
 
   # mount_point {
-  #   volume    = "/srv/vol_restore/igpu"
+  #   volume    = each.value.volume_restore
   #   path      = "/mnt/vol_restore"
   #   replicate = false
   # }
 
   # mount_point {
-  #   volume    = "/srv/vol_sync/igpu"
+  #   volume    = each.value.volume_sync
   #   path      = "/mnt/vol_sync"
   #   replicate = false
   # }
@@ -101,9 +142,7 @@ resource "proxmox_virtual_environment_container" "igpu" {
   #     replicate = false
   #   }
 
-  # Device passthrough (dev0 .. dev3)
-  # │ #1: error creating container: received an HTTP 403 response - Reason: Permission check failed
-  # │ (configuring device passthrough is only allowed for root@pam)
+  # # (configuring device passthrough is only allowed for root@pam)
   # device_passthrough {
   #   path = "/dev/dri/renderD128"
   #   uid  = 10000
@@ -133,5 +172,4 @@ resource "proxmox_virtual_environment_container" "igpu" {
       operating_system[0].template_file_id,
     ]
   }
-
 }
