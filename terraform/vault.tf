@@ -1,25 +1,25 @@
 data "vault_kv_secret_v2" "proxmox" {
-  mount = "secret"
+  mount = "infra"
   name  = "proxmox/pm"
 }
 
 data "vault_kv_secret_v2" "defs" {
-  mount = "secret"
+  mount = "infra"
   name  = "proxmox/defaults"
 }
 
 data "vault_kv_secret_v2" "proxmox_randy" {
-  mount = "secret"
+  mount = "infra"
   name  = "proxmox/proxmox_randy"
 }
 
 data "vault_kv_secret_v2" "proxmox_nfs_shares" {
-  mount = "secret"
+  mount = "infra"
   name  = "proxmox/proxmox_nfs_shares"
 }
 
 data "vault_kv_secret_v2" "pbs" {
-  mount = "secret"
+  mount = "infra"
   name  = "proxmox/pbs"
 }
 
