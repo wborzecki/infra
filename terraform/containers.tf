@@ -1,22 +1,7 @@
-# data "vault_kv_secret_v2" "igpu_lxc" {
-#   mount = "infra"
-#   name  = "proxmox/igpu_lxc"
-# }
-
 data "vault_kv_secret_v2" "igpu" {
   mount = "infra"
   name  = "proxmox/igpu"
 }
-
-# locals {
-#   igpu_lxc = {
-#     bridge     = data.vault_kv_secret_v2.igpu_lxc.data["bridge"]
-#     nameserver = jsondecode(data.vault_kv_secret_v2.igpu_lxc.data["nameserver"])
-#     gw         = data.vault_kv_secret_v2.igpu_lxc.data["gw"]
-#     ip         = data.vault_kv_secret_v2.igpu_lxc.data["ip"]
-#     tag        = tonumber(data.vault_kv_secret_v2.igpu_lxc.data["tag"])
-#   }
-# }
 
 locals {
   igpu_lxc = jsondecode(data.vault_kv_secret_v2.igpu.data_json)
@@ -150,14 +135,3 @@ resource "proxmox_virtual_environment_container" "igpu" {
   }
 
 }
-
-# variable "igpu_lxc" {
-#   type = object({
-#     bridge     = string
-#     ip         = string
-#     gw         = string
-#     nameserver = list(string)
-#     tag        = number
-#   })
-#   sensitive = true
-# }

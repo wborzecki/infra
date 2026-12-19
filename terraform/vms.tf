@@ -13,30 +13,36 @@ variable "vms_core" {
   }))
 }
 
-variable "vms_network" {
-  description = "Network details and secrets (ignored by Git)"
-  type = map(object({
-    bridge     = string
-    ip         = string
-    gateway    = string
-    ip6        = optional(string)
-    gateway6   = optional(string)
-    nameserver = string
-    vlan_id    = number
-    mac        = optional(string)
-  }))
-  sensitive = true
+data "vault_kv_secret_v2" "vms_network" {
+  mount = "infra"
+  name  = "proxmox/vms_network"
 }
 
 locals {
+  vms_network_decoded = {
+    for k, raw_json in data.vault_kv_secret_v2.vms_network.data : k => jsondecode(raw_json)
+  }
+
+  vms_network = {
+    for k, net in local.vms_network_decoded : k => {
+      bridge     = net.bridge
+      ip         = net.ip
+      gateway    = net.gateway
+      ip6        = try(net.ip6, null)
+      gateway6   = try(net.gateway6, null)
+      nameserver = net.nameserver
+      vlan_id    = tonumber(net.vlan_id)
+      mac        = try(net.mac, null)
+    }
+  }
+
   vms = {
-    for k, core in var.vms_core : k => merge(core, var.vms_network[k])
+    for k, core in var.vms_core : k => merge(core, local.vms_network[k])
   }
 }
 
 resource "proxmox_virtual_environment_vm" "vm" {
   # depends_on = [proxmox_hardware_mapping_dir.shares]
-  # for_each = var.vms # for_each
   for_each = local.vms # for_each
 
   vm_id     = each.value.vm_id
