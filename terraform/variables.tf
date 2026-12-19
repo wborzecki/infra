@@ -16,11 +16,11 @@ variable "pm" {
   sensitive = true
 }
 
-# proxmox.tf / storage.tf vars
-variable "node_name" {
-  type    = string
-  default = "pve"
-}
+# # proxmox.tf / storage.tf vars
+# variable "node_name" {
+#   type    = string
+#   default = "pve"
+# }
 
 variable "nvme_disk_id" {
   type      = string
