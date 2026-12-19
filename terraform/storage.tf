@@ -2,7 +2,7 @@
 resource "proxmox_node_disk_zfs" "nvme" {
   node_name = "randy"
   name      = "nvme"
-  devices   = [var.nvme_disk_id]
+  devices   = [var.proxmox_randy.secondary_nvme_id]
   raidlevel = "single"
 
   ashift      = 12
@@ -17,8 +17,8 @@ resource "proxmox_node_disk_zfs" "nvme" {
 resource "proxmox_storage_nfs" "restic_nvme" {
   id     = "restic-nvme"
   nodes  = ["randy"]
-  server = var.nfs_shares.server
-  export = var.nfs_shares.restic_nvme_exp
+  server = var.proxmox_nfs_shares.server
+  export = var.proxmox_nfs_shares.restic_nvme_exp
 
   content = ["snippets"]
 
@@ -29,8 +29,8 @@ resource "proxmox_storage_nfs" "restic_nvme" {
 resource "proxmox_storage_nfs" "restic_tank" {
   id     = "restic-tank"
   nodes  = ["randy"]
-  server = var.nfs_shares.server
-  export = var.nfs_shares.restic_tank_exp
+  server = var.proxmox_nfs_shares.server
+  export = var.proxmox_nfs_shares.restic_tank_exp
 
   content = ["snippets"]
 
