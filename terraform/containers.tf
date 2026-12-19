@@ -36,9 +36,9 @@ resource "proxmox_virtual_environment_container" "igpu" {
     hostname = "igpu"
 
     user_account {
-      password = var.defs.lxcpassword
+      password = local.defs.lxcpassword
       # split multi-line authorized_keys
-      keys = [for k in split("\n", var.defs.sshkeys) : trimspace(k) if trimspace(k) != ""]
+      keys = [for k in split("\n", local.defs.sshkeys) : trimspace(k) if trimspace(k) != ""]
     }
 
     dns {

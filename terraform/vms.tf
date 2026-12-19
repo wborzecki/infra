@@ -72,9 +72,9 @@ resource "proxmox_virtual_environment_vm" "vm" {
     interface    = "ide2"
 
     user_account {
-      username = var.defs.ciuser
-      password = var.defs.cipassword
-      keys     = [var.defs.sshkeys]
+      username = local.defs.ciuser
+      password = local.defs.cipassword
+      keys     = [local.defs.sshkeys]
     }
 
     ip_config {

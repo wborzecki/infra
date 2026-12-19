@@ -11,6 +11,15 @@ terraform {
   }
 }
 
+variable "vault" {
+  type = object({
+    addr      = string
+    role_id   = string
+    secret_id = string
+  })
+  sensitive = true
+}
+
 provider "vault" {
   address          = var.vault.addr
   skip_child_token = true # TODO: fix this (tokens)
@@ -25,7 +34,7 @@ provider "vault" {
 }
 
 provider "proxmox" {
-  endpoint  = replace(var.pm.api_url, "/api2/json", "")
-  api_token = "${var.pm.api_token_id}=${var.pm.api_token_secret}"
+  endpoint  = replace(local.pm.api_url, "/api2/json", "")
+  api_token = "${local.pm.api_token_id}=${local.pm.api_token_secret}"
   insecure  = true
 }

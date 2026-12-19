@@ -2,7 +2,7 @@
 resource "proxmox_node_disk_zfs" "nvme" {
   node_name = "randy"
   name      = "nvme"
-  devices   = [var.proxmox_randy.secondary_nvme_id]
+  devices   = [local.proxmox_randy.secondary_nvme_id]
   raidlevel = "single"
 
   ashift      = 12
@@ -17,8 +17,8 @@ resource "proxmox_node_disk_zfs" "nvme" {
 resource "proxmox_storage_nfs" "restic_nvme" {
   id     = "restic-nvme"
   nodes  = ["randy"]
-  server = var.proxmox_nfs_shares.server
-  export = var.proxmox_nfs_shares.restic_nvme_exp
+  server = local.proxmox_nfs_shares.server
+  export = local.proxmox_nfs_shares.restic_nvme_exp
 
   content = ["snippets"]
 
@@ -29,8 +29,8 @@ resource "proxmox_storage_nfs" "restic_nvme" {
 resource "proxmox_storage_nfs" "restic_tank" {
   id     = "restic-tank"
   nodes  = ["randy"]
-  server = var.proxmox_nfs_shares.server
-  export = var.proxmox_nfs_shares.restic_tank_exp
+  server = local.proxmox_nfs_shares.server
+  export = local.proxmox_nfs_shares.restic_tank_exp
 
   content = ["snippets"]
 
@@ -41,14 +41,14 @@ resource "proxmox_storage_nfs" "restic_tank" {
 # resource "proxmox_storage_cifs" "paperless" {
 #   id       = "paperless"
 #   nodes    = ["randy"]
-#   server   = var.cifs_shares.server
+#   server   = local.cifs_shares.server
 #   share    = "paperless"
-#   username = var.cifs_shares.username
-#   password = var.cifs_shares.password
+#   username = local.cifs_shares.username
+#   password = local.cifs_shares.password
 
 #   content = ["snippets"]
 
-#   # subdirectory = "restic"
+#   # subdirectory = "smth"
 
 #   options = "vers=3.1.1"
 # }
@@ -57,16 +57,16 @@ resource "proxmox_storage_nfs" "restic_tank" {
 resource "proxmox_storage_pbs" "pbs" {
   id        = "pbs"
   nodes     = ["randy"]
-  server    = var.pbs.ip
+  server    = local.pbs.ip
   datastore = "pbs"
 
-  username    = var.pbs.username
-  password    = var.pbs.password
-  fingerprint = var.pbs.fingerprint
+  username    = local.pbs.username
+  password    = local.pbs.password
+  fingerprint = local.pbs.fingerprint
 
   content = ["backup"]
 
-  encryption_key = var.pbs.encryption_key
+  encryption_key = local.pbs.encryption_key
 }
 
 # all four backup jobs
