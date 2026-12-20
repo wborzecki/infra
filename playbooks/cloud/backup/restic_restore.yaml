@@ -1,113 +1,113 @@
----
-- name: Restore restic backup to virtiofs mounts
-  hosts: randy
-  serial: 1
-  gather_facts: false
+# ---
+# - name: Restore restic backup to virtiofs mounts
+#   hosts: randy
+#   serial: 1
+#   gather_facts: false
 
-  tasks:
-    - name: Ensure log directory exists
-      ansible.builtin.file:
-        path: /var/log/restic
-        state: directory
-        owner: root
-        group: root
-        mode: "0755"
+#   tasks:
+#     - name: Ensure log directory exists
+#       ansible.builtin.file:
+#         path: /var/log/restic
+#         state: directory
+#         owner: root
+#         group: root
+#         mode: "0755"
 
-    - name: "Ensure podman is installed"
-      ansible.builtin.package:
-        name: podman
-        state: present
+#     - name: "Ensure podman is installed"
+#       ansible.builtin.package:
+#         name: podman
+#         state: present
 
-    - name: Ensure latest restic image is pulled
-      containers.podman.podman_image:
-        name: docker.io/restic/restic:latest
-        pull: true
+#     - name: Ensure latest restic image is pulled
+#       containers.podman.podman_image:
+#         name: docker.io/restic/restic:latest
+#         pull: true
 
-    - name: "Create restic podman secret"
-      containers.podman.podman_secret:
-        name: "restic_password"
-        data: "{{ restic_password }}"
-        state: present
-        force: true
-      no_log: true
+#     - name: "Create restic podman secret"
+#       containers.podman.podman_secret:
+#         name: "restic_password"
+#         data: "{{ restic_password }}"
+#         state: present
+#         force: true
+#       no_log: true
 
-    # RESTORE FROM NVME
-    - name: Run restic restore container
-      containers.podman.podman_container:
-        name: restic_restore
-        image: docker.io/restic/restic:latest
-        state: started
-        remove: true
-        privileged: true
-        secrets:
-          - restic_password
-        env:
-          RESTIC_PASSWORD_FILE: "/run/secrets/restic_password"
-        volumes:
-          # - /mnt/backups_nvme/restic:/repo:z
-          - /mnt/pve/restic-nvme/restic:/repo:z
-          # - /srv/vol_restore:/restore:z
-          - /srv:/restore:z
-        command: restore latest --target /restore/ --repo /repo
-        detach: false
+#     # RESTORE FROM NVME
+#     - name: Run restic restore container
+#       containers.podman.podman_container:
+#         name: restic_restore
+#         image: docker.io/restic/restic:latest
+#         state: started
+#         remove: true
+#         privileged: true
+#         secrets:
+#           - restic_password
+#         env:
+#           RESTIC_PASSWORD_FILE: "/run/secrets/restic_password"
+#         volumes:
+#           # - /mnt/backups_nvme/restic:/repo:z
+#           - /mnt/pve/restic-nvme/restic:/repo:z
+#           # - /srv/vol_restore:/restore:z
+#           - /srv:/restore:z
+#         command: restore latest --target /restore/ --repo /repo
+#         detach: false
 
-    - name: Ensure restic log directory exists
-      ansible.builtin.file:
-        path: /var/log/restic
-        state: directory
-        owner: root
-        group: root
-        mode: "0755"
+#     - name: Ensure restic log directory exists
+#       ansible.builtin.file:
+#         path: /var/log/restic
+#         state: directory
+#         owner: root
+#         group: root
+#         mode: "0755"
 
-    - name: Log restic restoration result
-      ansible.builtin.lineinfile:
-        path: /var/log/restic/restic_restore.log
-        create: true
-        owner: root
-        group: root
-        mode: "0644"
-        line: >
-          {{ lookup('pipe', 'date') }}:
-          '✅ Backup completed successfully.'
+#     - name: Log restic restoration result
+#       ansible.builtin.lineinfile:
+#         path: /var/log/restic/restic_restore.log
+#         create: true
+#         owner: root
+#         group: root
+#         mode: "0644"
+#         line: >
+#           {{ lookup('pipe', 'date') }}:
+#           '✅ Backup completed successfully.'
 
-    - name: Clean existing contents of vol_restore without breaking inode/mount
-      ansible.builtin.shell: |
-        if [ -d /srv/vol_restore ]; then
-          find /srv/vol_restore -mindepth 2 -delete
-        fi
-      args:
-        executable: /bin/bash
-      register: clean_result
-      changed_when: "'CHANGED' in clean_result.stdout"
+#     - name: Clean existing contents of vol_restore without breaking inode/mount
+#       ansible.builtin.shell: |
+#         if [ -d /srv/vol_restore ]; then
+#           find /srv/vol_restore -mindepth 2 -delete
+#         fi
+#       args:
+#         executable: /bin/bash
+#       register: clean_result
+#       changed_when: "'CHANGED' in clean_result.stdout"
 
-    - name: Move contents from /srv/data up to /srv/vol_restore
-      ansible.builtin.shell: |
-        if [ -d /srv/data ]; then
-          shopt -s dotglob
-          mv /srv/data/* /srv/vol_restore/ 2>/dev/null || true
-          shopt -u dotglob
-        fi
-      args:
-        executable: /bin/bash
-      register: move_result
-      changed_when: "'CHANGED' in move_result.stdout"
+#     - name: Move contents from /srv/data up to /srv/vol_restore
+#       ansible.builtin.shell: |
+#         if [ -d /srv/data ]; then
+#           shopt -s dotglob
+#           mv /srv/data/* /srv/vol_restore/ 2>/dev/null || true
+#           shopt -u dotglob
+#         fi
+#       args:
+#         executable: /bin/bash
+#       register: move_result
+#       changed_when: "'CHANGED' in move_result.stdout"
 
-    - name: Remove the now-empty data directory
-      ansible.builtin.file:
-        path: /srv/data
-        state: absent
+#     - name: Remove the now-empty data directory
+#       ansible.builtin.file:
+#         path: /srv/data
+#         state: absent
 
-- name: Chown hardware mappings
-  hosts: randy
-  become: true
-  roles:
-    - role: proxmox_hardware_mappings
+# - name: Chown hardware mappings
+#   hosts: randy
+#   become: true
+#   roles:
+#     - role: proxmox_hardware_mappings
 
-- name: Reboot proxmox randy node
-  hosts: randy
-  become: true
-  roles:
-    - role: reboot
+# - name: Reboot proxmox randy node
+#   hosts: randy
+#   become: true
+#   roles:
+#     - role: reboot
 
 - name: Virtiofs vol_restore data to local containers persistent mounts
   hosts: cloud
