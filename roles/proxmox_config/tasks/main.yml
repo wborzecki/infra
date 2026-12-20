@@ -24,14 +24,14 @@
   ansible.builtin.command: update-initramfs -u -k all
   changed_when: false
 
-- name: Reboot the system
-  ansible.builtin.reboot:
-    msg: "Reboot initiated by Ansible after initramfs update"
-    reboot_timeout: 600
-
 - name: Configure terraform provider
   ansible.builtin.include_tasks: terraform.yml
 
 - name: Create directories for virtiofs volume hardware mapping
   ansible.builtin.include_role:
     name: proxmox_hardware_mappings
+
+- name: Reboot the system
+  ansible.builtin.reboot:
+    msg: "Reboot initiated by Ansible after initramfs update"
+    reboot_timeout: 600
