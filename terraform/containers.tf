@@ -58,7 +58,7 @@ resource "proxmox_virtual_environment_container" "container" {
   template      = false
 
   operating_system {
-    template_file_id = "local:vztmpl/rockylinux-10-default_20251001_amd64.tar.xz" # TODO: replace with auto new one
+    template_file_id = "local:vztmpl/rockylinux-10-default_20251001_amd64.tar.xz"
     type             = "centos"
   }
 
