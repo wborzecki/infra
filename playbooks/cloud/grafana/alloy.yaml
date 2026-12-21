@@ -14,7 +14,6 @@
 
     truenas_node_ip: "{{ hostvars['eric']['ansible_host'] }}"
     graphite_exporter_url: "127.0.0.1:9108"
-    truenas_scrutiny_url: "{{ scrutiny_url }}"
 
     # alloy_edge_bearer_token: ""
     # alloy_edge_bearer_token: "{{ vault_alloy_bearer_token }}"
