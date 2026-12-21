@@ -8,7 +8,8 @@ Image=docker.io/ollama/ollama:rocm
 AutoUpdate=registry
 AddDevice=/dev/kfd
 AddDevice=/dev/dri/renderD128
-AddDevice=/dev/dri/card0
+AddDevice=-/dev/dri/card0
+AddDevice=-/dev/dri/card1
 ###
 # IPC=host
 ###

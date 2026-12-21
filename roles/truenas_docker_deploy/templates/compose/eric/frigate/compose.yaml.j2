@@ -15,7 +15,8 @@ services:
         tmpfs:
           size: 1000000000
     devices:
-      - /dev/dri/card0:/dev/dri/card0
+      # - /dev/dri/card0:/dev/dri/card0
+      - /dev/dri:/dev/dri
       - /dev/dri/renderD128:/dev/dri/renderD128
     restart: unless-stopped
     stop_grace_period: 30s
