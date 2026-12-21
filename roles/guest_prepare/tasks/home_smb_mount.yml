@@ -12,6 +12,10 @@
     name: cifs-utils
     state: present
 
+- name: Reboot machine
+  ansible.builtin.include_role:
+    name: reboot
+
 - name: Ensure cifs module is explicitly loaded into the kernel
   community.general.modprobe:
     name: cifs
