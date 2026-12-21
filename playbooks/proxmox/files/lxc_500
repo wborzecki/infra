@@ -1,6 +1,6 @@
 features: nesting=1,mknod=1,fuse=1,keyctl=1
 dev0: /dev/dri/renderD128,gid=993,uid=10000
-dev1: /dev/dri/card0,gid=44,uid=10000
+dev1: /dev/dri/card1,gid=44,uid=10000
 dev2: /dev/kfd,gid=993,uid=10000
 dev3: /dev/accel/accel0,gid=993,uid=10000
 mp0: /mnt/containers/igpu,mp=/mnt/mp/,backup=0
