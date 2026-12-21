@@ -1,0 +1,5 @@
+---
+- name: Configure new proxmox node
+  ansible.builtin.import_playbook: configure_new_node.yaml
+# terraform 0 - create storage pools
+  # terraform apply -target='proxmox_node_disk_zfs.nvme'
