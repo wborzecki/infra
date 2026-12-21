@@ -20,11 +20,12 @@ logging {
   write_to = [loki.process.add_node_label.receiver]
 }
 
-// --- Linux Systemd Journal Logs ---
-loki.source.journal "os_journal" {
-  max_age    = "12h"
-  forward_to = [loki.process.add_node_label.receiver]
-}
+// TODO: TEMPORARY DISABLE (probably rocky systemd 257/alloy 1.23)
+// // --- Linux Systemd Journal Logs ---
+// loki.source.journal "os_journal" {
+//   max_age    = "12h"
+//   forward_to = [loki.process.add_node_label.receiver]
+// }
 
 // --- Custom Text Log Files ---
 local.file_match "app_log_files" {
