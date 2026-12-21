@@ -22,24 +22,46 @@
     mode: "0640"
     backup: true
 
-- name: Template Proxmox API token secrets # noqa: risky-file-permissions
-  ansible.builtin.template:
-    src: etc/pve/priv/token.cfg.j2
-    dest: /etc/pve/priv/token.cfg
-    # owner: root
-    # group: www-data
-    # mode: "0600"
-    backup: false
-    unsafe_writes: true
+# - name: Template Proxmox API token secrets # noqa: risky-file-permissions
+#   ansible.builtin.template:
+#     src: etc/pve/priv/token.cfg.j2
+#     dest: /etc/pve/priv/token.cfg
+#     # owner: root
+#     # group: www-data
+#     # mode: "0600"
+#     backup: false
+#     unsafe_writes: true
+#   no_log: true
+
+# - name: Replace Proxmox shadow password file contents for PVE realm users # noqa: risky-file-permissions
+#   ansible.builtin.template:
+#     src: etc/pve/priv/shadow.cfg.j2
+#     dest: /etc/pve/priv/shadow.cfg
+#     # owner: root
+#     # group: www-data
+#     # mode: "0600"
+#     backup: false
+#     unsafe_writes: true
+#   no_log: true
+
+- name: Overwrite Proxmox API token secrets in pmxcfs
+  ansible.builtin.shell: |
+    set -euo pipefail
+    cat <<'EOF' > /etc/pve/priv/token.cfg
+    {{ proxmox_terraform_token }}
+    EOF
+  args:
+    executable: /bin/bash
+  changed_when: true
   no_log: true
 
-- name: Replace Proxmox shadow password file contents for PVE realm users # noqa: risky-file-permissions
-  ansible.builtin.template:
-    src: etc/pve/priv/shadow.cfg.j2
-    dest: /etc/pve/priv/shadow.cfg
-    # owner: root
-    # group: www-data
-    # mode: "0600"
-    backup: false
-    unsafe_writes: true
+- name: Overwrite Proxmox shadow password file in pmxcfs
+  ansible.builtin.shell: |
+    set -euo pipefail
+    cat <<'EOF' > /etc/pve/priv/shadow.cfg
+    {{ proxmox_terraform_shadow }}
+    EOF
+  args:
+    executable: /bin/bash
+  changed_when: true
   no_log: true
