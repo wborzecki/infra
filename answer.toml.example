@@ -1,0 +1,33 @@
+[global]
+keyboard = "pl"
+country = "pl"
+fqdn = "PVE-HOST.MYDOMAIN.COM"
+mailto = "MAIL@mail.com"
+timezone = "Europe/Warsaw"
+root-password = "password"
+root-ssh-keys = [
+"ssh-ed25519 key1 comment1",
+"ssh-ed25519 key2 comment2"
+]
+
+[network]
+source = "from-answer"
+cidr = "PVE-HOST-CIDR-ADDR"
+dns = "PVE-HOST-DNS"
+gateway = "PVE-HOST-GATEWAY"
+filter.ID_NET_NAME_MAC = "*aabbccddeef0"
+
+[network.interface-name-pinning]
+enabled = true
+
+[network.interface-name-pinning.mapping]
+"aa:bb:cc:dd:ee:f0" = "nic0"
+"aa:bb:cc:dd:ee:f1" = "nic1"
+
+[disk-setup]
+filesystem = "zfs"
+zfs.raid = "raid0" # single stripe
+zfs.arc-max = 4096 # 10% ~6144
+# disk-list = ['nvme0n1']
+filter-match = "any"
+filter.ID_SERIAL_SHORT = "SERIAL-SHORT"
