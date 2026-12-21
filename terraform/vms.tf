@@ -42,8 +42,11 @@ locals {
 }
 
 resource "proxmox_virtual_environment_vm" "vm" {
-  # depends_on = [proxmox_hardware_mapping_dir.shares]
-  for_each = local.vms # for_each
+  depends_on = [
+    proxmox_hardware_mapping_dir.shares,
+  ]
+
+  for_each = local.vms
 
   vm_id     = each.value.vm_id
   name      = each.key

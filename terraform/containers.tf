@@ -42,7 +42,12 @@ locals {
 }
 
 resource "proxmox_virtual_environment_container" "container" {
+  depends_on = [
+    proxmox_hardware_mapping_dir.shares,
+  ]
+
   for_each = local.containers
+
 
   vm_id     = each.value.vm_id
   node_name = each.value.node
