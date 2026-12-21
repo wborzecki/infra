@@ -33,3 +33,4 @@
     owner: alloy
     group: alloy
     mode: "0640"
+  notify: Restart Alloy after snmp.yml change
